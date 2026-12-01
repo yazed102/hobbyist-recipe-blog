@@ -7,3 +7,4 @@ backend/.env
 # Local Django files
 backend/db.sqlite3
 __pycache__/
+backend/media/

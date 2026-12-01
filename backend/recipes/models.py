@@ -9,7 +9,7 @@ from django.db import models
 
 
 class Users(models.Model):
-    user_id = models.IntegerField(primary_key=True)
+    user_id = models.AutoField(primary_key=True)
     username = models.CharField(unique=True, max_length=50)
     useremail = models.CharField(unique=True, max_length=150)
     userpass = models.CharField(max_length=255)
@@ -32,7 +32,7 @@ class Categories(models.Model):
 
 
 class Recipes(models.Model):
-    recipe_id = models.IntegerField(primary_key=True)
+    recipe_id = models.AutoField(primary_key=True)
     useruser = models.ForeignKey(Users, models.DO_NOTHING)
     categoriescategory = models.ForeignKey(Categories, models.DO_NOTHING)
     title = models.CharField(max_length=150)
@@ -42,6 +42,15 @@ class Recipes(models.Model):
     servings = models.IntegerField(blank=True, null=True)
     imageurl = models.CharField(max_length=255, blank=True, null=True)
     created_at = models.DateField(blank=True, null=True)
+    instructions = models.TextField(blank=True, null=True)
+    difficulty = models.CharField(max_length=20, blank=True, null=True)
+    cuisine = models.CharField(max_length=50, blank=True, null=True)
+    image_path = models.CharField(
+    max_length=255,
+    blank=True,
+    null=True
+)
+
 
     class Meta:
         managed = False
@@ -49,7 +58,7 @@ class Recipes(models.Model):
 
 
 class Ingredients(models.Model):
-    ingredient_id = models.IntegerField(primary_key=True)
+    ingredient_id = models.AutoField(primary_key=True)
     name = models.CharField(unique=True, max_length=100)
     description = models.CharField(max_length=500, blank=True, null=True)
     ing_category = models.CharField(max_length=50)
@@ -60,7 +69,7 @@ class Ingredients(models.Model):
 
 
 class Recipeingredients(models.Model):
-    id = models.IntegerField(primary_key=True)
+    id = models.AutoField(primary_key=True)
     recipesrecipe = models.ForeignKey(Recipes, models.DO_NOTHING)
     ingredientsingredient = models.ForeignKey(Ingredients, models.DO_NOTHING)
     quantity = models.CharField(max_length=50)
