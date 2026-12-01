@@ -48,7 +48,8 @@
         <nav class="navbar navbar-expand-lg">
             <div class="container">
 
-                <a class="navbar-brand" href="{% url 'recipe_feed' %}">
+                <!-- Logo opens Home -->
+                <a class="navbar-brand" href="{% url 'home' %}">
                     <span class="brand-mark">H</span>
                     <span>
                         <strong>HOBBYIST</strong>
@@ -71,8 +72,21 @@
                     <ul class="navbar-nav ms-auto align-items-lg-center">
 
                         <li class="nav-item">
+                            <a class="nav-link" href="{% url 'home' %}">
+                                Home
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
                             <a class="nav-link" href="{% url 'recipe_feed' %}">
                                 Recipes
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-button"
+                               href="{% url 'recipe_submit' %}">
+                                + Share a Recipe
                             </a>
                         </li>
 
@@ -111,7 +125,6 @@
                         <!-- Recipe Image -->
                         <div class="recipe-detail-image">
 
-                            <!-- Newly Uploaded Recipe Image -->
                             {% if image_url %}
 
                                 <img
@@ -119,7 +132,6 @@
                                     alt="{{ recipe.title }}"
                                 >
 
-                            <!-- Existing Recipe Image -->
                             {% elif recipe.imageurl %}
 
                                 <img
@@ -127,7 +139,6 @@
                                     alt="{{ recipe.title }}"
                                 >
 
-                            <!-- Original Pancakes Image -->
                             {% elif recipe.recipe_id == 1 %}
 
                                 <img
@@ -135,7 +146,6 @@
                                     alt="Pancakes"
                                 >
 
-                            <!-- Original Pizza Image -->
                             {% elif recipe.recipe_id == 2 %}
 
                                 <img
@@ -143,7 +153,6 @@
                                     alt="Homemade Pizza"
                                 >
 
-                            <!-- Original Fried Rice Image -->
                             {% elif recipe.recipe_id == 3 %}
 
                                 <img
@@ -151,7 +160,6 @@
                                     alt="Fried Rice"
                                 >
 
-                            <!-- Original Pasta Image -->
                             {% elif recipe.recipe_id == 4 %}
 
                                 <img
@@ -159,7 +167,6 @@
                                     alt="Tomato Basil Pasta"
                                 >
 
-                            <!-- Placeholder -->
                             {% else %}
 
                                 <div class="recipe-image-placeholder">
@@ -315,9 +322,19 @@
                 </div>
 
                 <div class="footer-links">
+
+                    <a href="{% url 'home' %}">
+                        Home
+                    </a>
+
                     <a href="{% url 'recipe_feed' %}">
                         Recipes
                     </a>
+
+                    <a href="{% url 'recipe_submit' %}">
+                        Share a Recipe
+                    </a>
+
                 </div>
 
             </div>

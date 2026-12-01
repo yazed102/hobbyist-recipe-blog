@@ -26,7 +26,8 @@
         <nav class="navbar navbar-expand-lg">
             <div class="container">
 
-                <a class="navbar-brand" href="{% url 'recipe_feed' %}">
+                <!-- Logo opens Home -->
+                <a class="navbar-brand" href="{% url 'home' %}">
                     <span class="brand-mark">H</span>
                     <span>
                         <strong>HOBBYIST</strong>
@@ -47,6 +48,12 @@
 
                 <div class="collapse navbar-collapse" id="mainNavigation">
                     <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'home' %}">
+                                Home
+                            </a>
+                        </li>
 
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'recipe_feed' %}">
@@ -144,10 +151,11 @@
 
 
                         <!-- Django POST Form -->
-                        <form method="POST"
-                              action="{% url 'recipe_submit' %}"
-                              enctype="multipart/form-data"
-                              aria-label="Recipe submission form">
+                        <form
+                            method="POST"
+                            action="{% url 'recipe_submit' %}"
+                            enctype="multipart/form-data"
+                            aria-label="Recipe submission form">
 
                             {% csrf_token %}
 
@@ -367,28 +375,26 @@
                             </div>
 
 
-                          
-<!-- Ingredients -->
-<div class="form-group">
+                            <!-- Ingredients -->
+                            <div class="form-group">
 
-    <label for="ingredients">
-        Ingredients
-    </label>
+                                <label for="ingredients">
+                                    Ingredients
+                                </label>
 
-    <textarea
-        id="ingredients"
-        name="ingredients"
-        rows="7"
-        placeholder="1 | cup | Flour&#10;2 | tablespoons | Sugar&#10;1 | cup | Milk"
-        required></textarea>
+                                <textarea
+                                    id="ingredients"
+                                    name="ingredients"
+                                    rows="7"
+                                    placeholder="1 | cup | Flour&#10;2 | tablespoons | Sugar&#10;1 | cup | Milk"
+                                    required></textarea>
 
-    <small>
-        Enter one ingredient per line using:
-        Quantity | Unit | Ingredient Name
-    </small>
+                                <small>
+                                    Enter one ingredient per line using:
+                                    Quantity | Unit | Ingredient Name
+                                </small>
 
-</div>
-
+                            </div>
 
 
                             <!-- Instructions -->
@@ -442,9 +448,7 @@
                             <button
                                 type="submit"
                                 class="btn btn-primary-custom">
-
                                 Submit Recipe
-
                             </button>
 
                         </form>
@@ -471,6 +475,10 @@
                 </div>
 
                 <div class="footer-links">
+
+                    <a href="{% url 'home' %}">
+                        Home
+                    </a>
 
                     <a href="{% url 'recipe_feed' %}">
                         Recipes

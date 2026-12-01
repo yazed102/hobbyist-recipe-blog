@@ -18,7 +18,6 @@
     <!-- Original CSS -->
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 
-    <!-- Photo Coming Soon Styling -->
     <style>
         .recipe-image-placeholder {
             width: 100%;
@@ -26,15 +25,14 @@
             min-height: 220px;
             background-color: #eae6df;
             display: flex;
-            justify-content: center;
             align-items: center;
+            justify-content: center;
             color: #777;
             font-size: 16px;
             font-weight: 500;
             text-align: center;
         }
     </style>
-
 </head>
 
 <body>
@@ -44,7 +42,8 @@
         <nav class="navbar navbar-expand-lg">
             <div class="container">
 
-                <a class="navbar-brand" href="index.html">
+                <!-- Logo opens Home -->
+                <a class="navbar-brand" href="{% url 'home' %}">
                     <span class="brand-mark">H</span>
                     <span>
                         <strong>HOBBYIST</strong>
@@ -60,41 +59,35 @@
                     aria-controls="mainNavigation"
                     aria-expanded="false"
                     aria-label="Toggle navigation">
-
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
                 <div class="collapse navbar-collapse" id="mainNavigation">
-
                     <ul class="navbar-nav ms-auto align-items-lg-center">
 
                         <li class="nav-item">
-                            <a class="nav-link" href="index.html">
+                            <a class="nav-link" href="{% url 'home' %}">
                                 Home
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'recipe_feed' %}">
+                            <a class="nav-link active"
+                               href="{% url 'recipe_feed' %}">
                                 Recipes
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link" href="recipe-detail.html">
-                                Recipe Detail
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link nav-link-button" href="submit.html">
+                            <a class="nav-link nav-link-button"
+                               href="{% url 'recipe_submit' %}">
                                 + Share a Recipe
                             </a>
                         </li>
 
                     </ul>
-
                 </div>
+
             </div>
         </nav>
     </header>
@@ -127,24 +120,24 @@
             <div class="container">
 
                 <div class="catalog-header">
-                    <div>
 
+                    <div>
                         <p class="section-eyebrow">
                             ALL RECIPES
                         </p>
 
                         <h2>Browse Recipes</h2>
-
                     </div>
 
-                    <a href="submit.html" class="btn btn-primary-custom">
+                    <a href="{% url 'recipe_submit' %}"
+                       class="btn btn-primary-custom">
                         + Share a Recipe
                     </a>
 
                 </div>
 
 
-                <!-- Recipe Filters -->
+                <!-- Existing Filter Buttons -->
                 <div class="recipe-filters">
 
                     <button type="button" class="filter-button active">
@@ -175,100 +168,99 @@
 
                     {% for recipe in recipes %}
 
-                    <article class="recipe-card">
+                        <article class="recipe-card">
 
-                        <!-- Recipe Image -->
-                        <div class="recipe-card-image">
+                            <!-- Recipe Image -->
+                            <div class="recipe-card-image">
 
-                            {% if recipe.imageurl %}
+                                {% if recipe.image_path %}
 
-                                <img
-                                    src="{{ recipe.imageurl }}"
-                                    alt="{{ recipe.title }}"
-                                >
+                                    <img
+                                        src="{% get_media_prefix %}{{ recipe.image_path }}"
+                                        alt="{{ recipe.title }}"
+                                    >
 
-                            {% elif recipe.recipe_id == 1 %}
+                                {% elif recipe.imageurl %}
 
-                                <img
-                                    src="https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=800&q=80"
-                                    alt="Pancakes"
-                                >
+                                    <img
+                                        src="{{ recipe.imageurl }}"
+                                        alt="{{ recipe.title }}"
+                                    >
 
-                            {% elif recipe.recipe_id == 2 %}
+                                {% elif recipe.recipe_id == 1 %}
 
-                                <img
-                                    src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80"
-                                    alt="Homemade Pizza"
-                                >
+                                    <img
+                                        src="https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=800&q=80"
+                                        alt="Pancakes"
+                                    >
 
-                            {% elif recipe.recipe_id == 3 %}
+                                {% elif recipe.recipe_id == 2 %}
 
-                                <img
-                                    src="https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=800&q=80"
-                                    alt="Fried Rice"
-                                >
+                                    <img
+                                        src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80"
+                                        alt="Homemade Pizza"
+                                    >
 
-                            {% elif recipe.recipe_id == 4 %}
+                                {% elif recipe.recipe_id == 3 %}
 
-                                <img
-                                    src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=800&q=80"
-                                    alt="Tomato Basil Pasta"
-                                >
+                                    <img
+                                        src="https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=800&q=80"
+                                        alt="Fried Rice"
+                                    >
 
-                            {% else %}
+                                {% elif recipe.recipe_id == 4 %}
 
-                                <div
-                                    class="recipe-image-placeholder"
-                                    role="img"
-                                    aria-label="Photo coming soon for {{ recipe.title }}"
-                                >
-                                    Photo Coming Soon
-                                </div>
+                                    <img
+                                        src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=800&q=80"
+                                        alt="Tomato Basil Pasta"
+                                    >
 
-                            {% endif %}
+                                {% else %}
 
-                        </div>
+                                    <div
+                                        class="recipe-image-placeholder"
+                                        role="img"
+                                        aria-label="Photo coming soon for {{ recipe.title }}">
+                                        Photo Coming Soon
+                                    </div>
 
-
-                        <!-- Recipe Information -->
-                        <div class="recipe-card-content">
-
-                            <!-- Category -->
-                            <p class="recipe-category">
-                                {{ recipe.categoriescategory.name }}
-                            </p>
-
-                            <!-- Recipe Name -->
-                            <h3>{{ recipe.title }}</h3>
-
-                            <!-- Description -->
-                            <p>
-                                {{ recipe.description }}
-                            </p>
-
-                            <!-- Preparation Time and Chef -->
-                            <div class="recipe-card-meta">
-
-                                <span>
-                                    {{ recipe.preptime }} min
-                                </span>
-
-                                <span>
-                                    {{ recipe.useruser.fullname }}
-                                </span>
+                                {% endif %}
 
                             </div>
 
-                            <!-- Recipe Details -->
-                           
-<a href="{% url 'recipe_detail' recipe.recipe_id %}" class="recipe-link">
-    View Recipe →
-</a>
 
+                            <!-- Recipe Information -->
+                            <div class="recipe-card-content">
 
-                        </div>
+                                <p class="recipe-category">
+                                    {{ recipe.categoriescategory.name }}
+                                </p>
 
-                    </article>
+                                <h3>{{ recipe.title }}</h3>
+
+                                <p>{{ recipe.description }}</p>
+
+                                <div class="recipe-card-meta">
+
+                                    <span>
+                                        {{ recipe.preptime }} min
+                                    </span>
+
+                                    <span>
+                                        {{ recipe.useruser.fullname }}
+                                    </span>
+
+                                </div>
+
+                                <a
+                                    href="{% url 'recipe_detail' recipe.recipe_id %}"
+                                    class="recipe-link">
+                                    View Recipe →
+                                </a>
+
+                            </div>
+
+                        </article>
 
                     {% empty %}
 
@@ -297,7 +289,7 @@
 
                 <div class="footer-links">
 
-                    <a href="index.html">
+                    <a href="{% url 'home' %}">
                         Home
                     </a>
 
@@ -305,11 +297,7 @@
                         Recipes
                     </a>
 
-                    <a href="recipe-detail.html">
-                        Recipe Detail
-                    </a>
-
-                    <a href="submit.html">
+                    <a href="{% url 'recipe_submit' %}">
                         Share a Recipe
                     </a>
 
