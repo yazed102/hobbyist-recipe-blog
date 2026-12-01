@@ -1,0 +1,335 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Recipes | Hobbyist Recipe Blog</title>
+
+    <!-- Bootstrap 5 -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- Original CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <!-- Photo Coming Soon Styling -->
+    <style>
+        .recipe-image-placeholder {
+            width: 100%;
+            height: 100%;
+            min-height: 220px;
+            background-color: #eae6df;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #777;
+            font-size: 16px;
+            font-weight: 500;
+            text-align: center;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <nav class="navbar navbar-expand-lg">
+            <div class="container">
+
+                <a class="navbar-brand" href="index.html">
+                    <span class="brand-mark">H</span>
+                    <span>
+                        <strong>HOBBYIST</strong>
+                        <small>Recipe Blog</small>
+                    </span>
+                </a>
+
+                <button
+                    class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#mainNavigation"
+                    aria-controls="mainNavigation"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
+
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNavigation">
+
+                    <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="index.html">
+                                Home
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'recipe_feed' %}">
+                                Recipes
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="recipe-detail.html">
+                                Recipe Detail
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-button" href="submit.html">
+                                + Share a Recipe
+                            </a>
+                        </li>
+
+                    </ul>
+
+                </div>
+            </div>
+        </nav>
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+    <main>
+
+        <!-- Recipe Catalog Hero -->
+        <section class="catalog-hero">
+            <div class="container">
+
+                <p class="hero-eyebrow">
+                    HOBBYIST COLLECTION
+                </p>
+
+                <h1>Recipe Catalog</h1>
+
+                <p>
+                    Explore homemade recipes, discover new favorites,
+                    and find something delicious to cook today.
+                </p>
+
+            </div>
+        </section>
+
+
+        <!-- Recipe Catalog -->
+        <section class="catalog-section">
+            <div class="container">
+
+                <div class="catalog-header">
+                    <div>
+
+                        <p class="section-eyebrow">
+                            ALL RECIPES
+                        </p>
+
+                        <h2>Browse Recipes</h2>
+
+                    </div>
+
+                    <a href="submit.html" class="btn btn-primary-custom">
+                        + Share a Recipe
+                    </a>
+
+                </div>
+
+
+                <!-- Recipe Filters -->
+                <div class="recipe-filters">
+
+                    <button type="button" class="filter-button active">
+                        All
+                    </button>
+
+                    <button type="button" class="filter-button">
+                        Breakfast
+                    </button>
+
+                    <button type="button" class="filter-button">
+                        Pasta
+                    </button>
+
+                    <button type="button" class="filter-button">
+                        Pizza
+                    </button>
+
+                    <button type="button" class="filter-button">
+                        Rice
+                    </button>
+
+                </div>
+
+
+                <!-- Dynamic Recipe Cards -->
+                <div class="recipe-catalog-grid">
+
+                    {% for recipe in recipes %}
+
+                    <article class="recipe-card">
+
+                        <!-- Recipe Image -->
+                        <div class="recipe-card-image">
+
+                            {% if recipe.imageurl %}
+
+                                <img
+                                    src="{{ recipe.imageurl }}"
+                                    alt="{{ recipe.title }}"
+                                >
+
+                            {% elif recipe.recipe_id == 1 %}
+
+                                <img
+                                    src="https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=800&q=80"
+                                    alt="Pancakes"
+                                >
+
+                            {% elif recipe.recipe_id == 2 %}
+
+                                <img
+                                    src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80"
+                                    alt="Homemade Pizza"
+                                >
+
+                            {% elif recipe.recipe_id == 3 %}
+
+                                <img
+                                    src="https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=800&q=80"
+                                    alt="Fried Rice"
+                                >
+
+                            {% elif recipe.recipe_id == 4 %}
+
+                                <img
+                                    src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=800&q=80"
+                                    alt="Tomato Basil Pasta"
+                                >
+
+                            {% else %}
+
+                                <div
+                                    class="recipe-image-placeholder"
+                                    role="img"
+                                    aria-label="Photo coming soon for {{ recipe.title }}"
+                                >
+                                    Photo Coming Soon
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- Recipe Information -->
+                        <div class="recipe-card-content">
+
+                            <!-- Category -->
+                            <p class="recipe-category">
+                                {{ recipe.categoriescategory.name }}
+                            </p>
+
+                            <!-- Recipe Name -->
+                            <h3>{{ recipe.title }}</h3>
+
+                            <!-- Description -->
+                            <p>
+                                {{ recipe.description }}
+                            </p>
+
+                            <!-- Preparation Time and Chef -->
+                            <div class="recipe-card-meta">
+
+                                <span>
+                                    {{ recipe.preptime }} min
+                                </span>
+
+                                <span>
+                                    {{ recipe.useruser.fullname }}
+                                </span>
+
+                            </div>
+
+                            <!-- Recipe Details -->
+                            <a href="#" class="recipe-link">
+                                View Recipe →
+                            </a>
+
+                        </div>
+
+                    </article>
+
+                    {% empty %}
+
+                        <p>No recipes found.</p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="container">
+
+            <div class="footer-content">
+
+                <div>
+                    <h3>HOBBYIST</h3>
+                    <p>Good food, made at home.</p>
+                </div>
+
+                <div class="footer-links">
+
+                    <a href="index.html">
+                        Home
+                    </a>
+
+                    <a href="{% url 'recipe_feed' %}">
+                        Recipes
+                    </a>
+
+                    <a href="recipe-detail.html">
+                        Recipe Detail
+                    </a>
+
+                    <a href="submit.html">
+                        Share a Recipe
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="footer-bottom">
+                <p>
+                    &copy; 2026 Hobbyist Recipe Blog.
+                    All rights reserved.
+                </p>
+            </div>
+
+        </div>
+    </footer>
+
+
+    <!-- Bootstrap JavaScript -->
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+</body>
+</html>

@@ -1,3 +1,9 @@
 node_modules/
 dist/
 .vs/
+# Private database settings
+backend/.env
+
+# Local Django files
+backend/db.sqlite3
+__pycache__/
