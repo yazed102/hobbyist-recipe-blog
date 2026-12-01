@@ -62,13 +62,30 @@ def parse_ingredients(text):
     return ingredients
 
 
-# Display all recipes
+# Display and filter recipes
 def recipe_feed(request):
+
+    categories = Categories.objects.all().order_by('category_id')
 
     recipes = Recipes.objects.all().order_by('recipe_id')
 
+    selected_category = None
+
+    category_id = request.GET.get('category', '')
+
+    # Filter recipes by selected category
+    if category_id.isdigit():
+
+        selected_category = int(category_id)
+
+        recipes = recipes.filter(
+            categoriescategory_id=selected_category
+        )
+
     return render(request, 'recipes/feed.html', {
-        'recipes': recipes
+        'recipes': recipes,
+        'categories': categories,
+        'selected_category': selected_category
     })
 
 
@@ -198,7 +215,7 @@ def recipe_submit(request):
                             instructions=data['instructions']
                         )
 
-                        # Save recipe ingredients
+                        # Save ingredients
                         for item in ingredient_list:
 
                             ingredient = Ingredients.objects.filter(
@@ -218,15 +235,13 @@ def recipe_submit(request):
                                 unit=item['unit']
                             )
 
-                        # Save the uploaded image
+                        # Save recipe image
                         image = data.get('recipe_image')
 
                         if image:
 
-                            # Save using a unique filename
                             extension = image.name.rsplit(".", 1)[-1].lower()
 
-                            # Pillow has already validated the image
                             if extension not in ('jpg', 'jpeg', 'png', 'gif', 'webp'):
                                 raise ValueError(
                                     "Please upload a JPG, PNG, GIF, or WebP image."
@@ -245,7 +260,6 @@ def recipe_submit(request):
                             recipe.image_path = saved_image_path
                             recipe.save(update_fields=['image_path'])
 
-                    # Open the new recipe
                     return redirect(
                         'recipe_detail',
                         recipe_id=recipe.recipe_id
@@ -253,7 +267,6 @@ def recipe_submit(request):
 
                 except Exception:
 
-                    # Remove the uploaded image if saving fails
                     if saved_image_path:
                         default_storage.delete(saved_image_path)
 

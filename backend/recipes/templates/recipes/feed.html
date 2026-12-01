@@ -32,6 +32,13 @@
             font-weight: 500;
             text-align: center;
         }
+
+        .recipe-filters a.filter-button {
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
     </style>
 </head>
 
@@ -42,7 +49,6 @@
         <nav class="navbar navbar-expand-lg">
             <div class="container">
 
-                <!-- Logo opens Home -->
                 <a class="navbar-brand" href="{% url 'home' %}">
                     <span class="brand-mark">H</span>
                     <span>
@@ -137,28 +143,26 @@
                 </div>
 
 
-                <!-- Existing Filter Buttons -->
+                <!-- Working Category Filters -->
                 <div class="recipe-filters">
 
-                    <button type="button" class="filter-button active">
+                    <!-- All Recipes -->
+                    <a
+                        href="{% url 'recipe_feed' %}"
+                        class="filter-button {% if selected_category == None %}active{% endif %}">
                         All
-                    </button>
+                    </a>
 
-                    <button type="button" class="filter-button">
-                        Breakfast
-                    </button>
+                    <!-- Categories from PostgreSQL -->
+                    {% for category in categories %}
 
-                    <button type="button" class="filter-button">
-                        Pasta
-                    </button>
+                        <a
+                            href="{% url 'recipe_feed' %}?category={{ category.category_id }}"
+                            class="filter-button {% if selected_category == category.category_id %}active{% endif %}">
+                            {{ category.name }}
+                        </a>
 
-                    <button type="button" class="filter-button">
-                        Pizza
-                    </button>
-
-                    <button type="button" class="filter-button">
-                        Rice
-                    </button>
+                    {% endfor %}
 
                 </div>
 
@@ -238,7 +242,9 @@
 
                                 <h3>{{ recipe.title }}</h3>
 
-                                <p>{{ recipe.description }}</p>
+                                <p>
+                                    {{ recipe.description }}
+                                </p>
 
                                 <div class="recipe-card-meta">
 
@@ -264,7 +270,7 @@
 
                     {% empty %}
 
-                        <p>No recipes found.</p>
+                        <p>No recipes found in this category.</p>
 
                     {% endfor %}
 
