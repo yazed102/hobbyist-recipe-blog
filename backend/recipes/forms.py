@@ -19,12 +19,6 @@ class RecipeForm(forms.Form):
 
     servings = forms.IntegerField(min_value=1)
 
-    difficulty = forms.ChoiceField(choices=[
-        ('easy', 'Easy'),
-        ('medium', 'Medium'),
-        ('hard', 'Hard')
-    ])
-
     cuisine = forms.ChoiceField(choices=[
         ('american', 'American'),
         ('italian', 'Italian'),

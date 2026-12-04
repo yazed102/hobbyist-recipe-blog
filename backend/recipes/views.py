@@ -3,7 +3,7 @@ import uuid
 
 from django.shortcuts import render, get_object_or_404, redirect
 from django.db import transaction
-from django.db.models import Q, Count
+from django.db.models import Q, Count, Case, When, Value, CharField
 from django.contrib.auth.hashers import make_password
 from django.core.files.storage import default_storage
 
@@ -15,6 +15,19 @@ from .models import (
     Ingredients
 )
 from .forms import RecipeForm
+
+
+# Feature D - Calculate difficulty using preparation time
+def calculate_difficulty(prep_time):
+
+    if prep_time <= 15:
+        return "Easy"
+
+    elif prep_time <= 30:
+        return "Medium"
+
+    else:
+        return "Hard"
 
 
 # Check and separate ingredients
@@ -69,10 +82,20 @@ def parse_ingredients(text):
     return ingredients
 
 
-# Recipe Catalog - Search and Filtering
+# Recipe Catalog - Search, Filters and Difficulty
 def recipe_feed(request):
 
     recipes = Recipes.objects.all().order_by('recipe_id')
+
+    # Calculate a badge for existing recipes as well
+    recipes = recipes.annotate(
+        calculated_difficulty=Case(
+            When(preptime__lte=15, then=Value("Easy")),
+            When(preptime__lte=30, then=Value("Medium")),
+            default=Value("Hard"),
+            output_field=CharField()
+        )
+    )
 
     categories = Categories.objects.all().order_by('category_id')
 
@@ -83,7 +106,7 @@ def recipe_feed(request):
     selected_category = None
     selected_max_time = ''
 
-    # Search by recipe name or description
+    # Search by title or description
     if search_query:
         recipes = recipes.filter(
             Q(title__icontains=search_query) |
@@ -99,7 +122,7 @@ def recipe_feed(request):
             categoriescategory_id=selected_category
         )
 
-    # Filter by preparation time
+    # Filter by maximum preparation time
     if max_time in ['15', '30', '60']:
 
         selected_max_time = max_time
@@ -117,7 +140,7 @@ def recipe_feed(request):
     })
 
 
-# Display one recipe
+# Display selected recipe
 def recipe_detail(request, recipe_id):
 
     recipe = get_object_or_404(
@@ -183,18 +206,20 @@ def recipe_detail(request, recipe_id):
     if recipe.image_path:
         image_url = default_storage.url(recipe.image_path)
 
+    difficulty = calculate_difficulty(recipe.preptime)
+
     return render(request, 'recipes/detail.html', {
         'recipe': recipe,
         'ingredients': ingredients,
         'instructions': instructions,
-        'image_url': image_url
+        'image_url': image_url,
+        'difficulty': difficulty
     })
 
 
 # Feature B - Top 5 Most Used Ingredients
 def ingredient_analytics(request):
 
-    # Count how many different recipes use each ingredient
     top_ingredients = (
         Recipeingredients.objects
         .values('ingredientsingredient__name')
@@ -207,16 +232,10 @@ def ingredient_analytics(request):
         )[:5]
     )
 
-    # Total recipes in the database
     total_recipes = Recipes.objects.count()
-
-    # Total different ingredients
     total_ingredients = Ingredients.objects.count()
-
-    # Total recipe-ingredient connections
     total_uses = Recipeingredients.objects.count()
 
-    # Find the largest usage count for chart percentages
     max_count = 0
 
     if top_ingredients:
@@ -260,7 +279,7 @@ def recipe_submit(request):
                 try:
                     with transaction.atomic():
 
-                        # Create a guest chef record
+                        # Create a guest chef
                         unique_id = uuid.uuid4().hex
 
                         author = Users.objects.create(
@@ -270,7 +289,12 @@ def recipe_submit(request):
                             fullname=data['author_name']
                         )
 
-                        # Save the recipe
+                        # Calculate difficulty automatically
+                        difficulty = calculate_difficulty(
+                            data['prep_time']
+                        )
+
+                        # Save recipe and calculated difficulty
                         recipe = Recipes.objects.create(
                             useruser=author,
                             categoriescategory=data['category'],
@@ -279,12 +303,12 @@ def recipe_submit(request):
                             preptime=data['prep_time'],
                             cooktime=data['cook_time'],
                             servings=data['servings'],
-                            difficulty=data['difficulty'],
+                            difficulty=difficulty,
                             cuisine=data['cuisine'],
                             instructions=data['instructions']
                         )
 
-                        # Save the recipe ingredients
+                        # Save ingredients
                         for item in ingredient_list:
 
                             ingredient = Ingredients.objects.filter(
@@ -305,7 +329,7 @@ def recipe_submit(request):
                                 unit=item['unit']
                             )
 
-                        # Save the uploaded recipe image
+                        # Save optional recipe image
                         image = data.get('recipe_image')
 
                         if image:
