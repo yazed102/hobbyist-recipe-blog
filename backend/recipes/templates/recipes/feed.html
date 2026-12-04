@@ -39,6 +39,105 @@
             align-items: center;
             justify-content: center;
         }
+
+        /* Search area */
+        .recipe-search-form {
+            display: flex;
+            align-items: stretch;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 26px 0 24px;
+        }
+
+        .recipe-search-input {
+            flex: 1 1 280px;
+            min-width: 0;
+            padding: 14px 18px;
+            border: 1px solid #ded8cc;
+            border-radius: 8px;
+            background: #fff;
+            color: #222;
+            font: inherit;
+        }
+
+        .recipe-time-select {
+            flex: 0 1 210px;
+            min-width: 170px;
+            padding: 14px 16px;
+            border: 1px solid #ded8cc;
+            border-radius: 8px;
+            background: #fff;
+            color: #222;
+            font: inherit;
+        }
+
+        .recipe-search-input:focus,
+        .recipe-time-select:focus {
+            outline: 2px solid #c59d46;
+            outline-offset: 1px;
+        }
+
+        .recipe-search-button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background: #222;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .recipe-search-button:hover {
+            background: #444;
+        }
+
+        .recipe-clear-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 18px;
+            border: 1px solid #ded8cc;
+            border-radius: 8px;
+            color: #222;
+            text-decoration: none;
+            background: #fff;
+        }
+
+        .recipe-clear-button:hover {
+            background: #f5f0e8;
+            color: #222;
+        }
+
+        /* Smooth loading */
+        .recipe-catalog-grid {
+            transition: opacity 0.2s ease;
+        }
+
+        .recipe-catalog-grid.is-loading {
+            opacity: 0.45;
+        }
+
+        .recipe-no-results {
+            grid-column: 1 / -1;
+            padding: 36px 20px;
+            text-align: center;
+            background: #f8f4ed;
+            border-radius: 12px;
+        }
+
+        .recipe-no-results h3 {
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .recipe-search-input,
+            .recipe-time-select,
+            .recipe-search-button,
+            .recipe-clear-button {
+                flex: 1 1 100%;
+                width: 100%;
+            }
+        }
     </style>
 </head>
 
@@ -143,21 +242,85 @@
                 </div>
 
 
-                <!-- Working Category Filters -->
-                <div class="recipe-filters">
+                <!-- Search and Time Filter -->
+                <form
+                    id="recipeSearchForm"
+                    method="GET"
+                    action="{% url 'recipe_feed' %}"
+                    class="recipe-search-form"
+                    role="search">
 
-                    <!-- All Recipes -->
+                    <input
+                        type="hidden"
+                        id="selectedCategory"
+                        name="category"
+                        value="{{ selected_category|default_if_none:'' }}">
+
+                    <input
+                        type="search"
+                        id="recipeSearchInput"
+                        name="q"
+                        class="recipe-search-input"
+                        placeholder="Search recipes, e.g. Pancakes..."
+                        aria-label="Search recipes"
+                        value="{{ search_query }}">
+
+                    <select
+                        id="recipeTimeSelect"
+                        name="max_time"
+                        class="recipe-time-select"
+                        aria-label="Maximum preparation time">
+
+                        <option value="">
+                            Any Prep Time
+                        </option>
+
+                        <option value="15"
+                            {% if selected_max_time == '15' %}selected{% endif %}>
+                            15 minutes or less
+                        </option>
+
+                        <option value="30"
+                            {% if selected_max_time == '30' %}selected{% endif %}>
+                            30 minutes or less
+                        </option>
+
+                        <option value="60"
+                            {% if selected_max_time == '60' %}selected{% endif %}>
+                            60 minutes or less
+                        </option>
+
+                    </select>
+
+                    <button type="submit" class="recipe-search-button">
+                        Search
+                    </button>
+
                     <a
                         href="{% url 'recipe_feed' %}"
+                        id="clearFilters"
+                        class="recipe-clear-button">
+                        Clear
+                    </a>
+
+                </form>
+
+
+                <!-- Category Filters -->
+                <div class="recipe-filters" id="categoryFilters">
+
+                    <a
+                        href="{% url 'recipe_feed' %}"
+                        data-category=""
                         class="filter-button {% if selected_category == None %}active{% endif %}">
                         All
                     </a>
 
-                    <!-- Categories from PostgreSQL -->
                     {% for category in categories %}
 
                         <a
                             href="{% url 'recipe_feed' %}?category={{ category.category_id }}"
+                            data-category="{{ category.category_id }}"
                             class="filter-button {% if selected_category == category.category_id %}active{% endif %}">
                             {{ category.name }}
                         </a>
@@ -168,7 +331,10 @@
 
 
                 <!-- Dynamic Recipe Cards -->
-                <div class="recipe-catalog-grid">
+                <div
+                    class="recipe-catalog-grid"
+                    id="recipeResults"
+                    aria-live="polite">
 
                     {% for recipe in recipes %}
 
@@ -181,43 +347,37 @@
 
                                     <img
                                         src="{% get_media_prefix %}{{ recipe.image_path }}"
-                                        alt="{{ recipe.title }}"
-                                    >
+                                        alt="{{ recipe.title }}">
 
                                 {% elif recipe.imageurl %}
 
                                     <img
                                         src="{{ recipe.imageurl }}"
-                                        alt="{{ recipe.title }}"
-                                    >
+                                        alt="{{ recipe.title }}">
 
                                 {% elif recipe.recipe_id == 1 %}
 
                                     <img
                                         src="https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=800&q=80"
-                                        alt="Pancakes"
-                                    >
+                                        alt="Pancakes">
 
                                 {% elif recipe.recipe_id == 2 %}
 
                                     <img
                                         src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80"
-                                        alt="Homemade Pizza"
-                                    >
+                                        alt="Homemade Pizza">
 
                                 {% elif recipe.recipe_id == 3 %}
 
                                     <img
                                         src="https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=800&q=80"
-                                        alt="Fried Rice"
-                                    >
+                                        alt="Fried Rice">
 
                                 {% elif recipe.recipe_id == 4 %}
 
                                     <img
                                         src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=800&q=80"
-                                        alt="Tomato Basil Pasta"
-                                    >
+                                        alt="Tomato Basil Pasta">
 
                                 {% else %}
 
@@ -242,9 +402,7 @@
 
                                 <h3>{{ recipe.title }}</h3>
 
-                                <p>
-                                    {{ recipe.description }}
-                                </p>
+                                <p>{{ recipe.description }}</p>
 
                                 <div class="recipe-card-meta">
 
@@ -270,7 +428,19 @@
 
                     {% empty %}
 
-                        <p>No recipes found in this category.</p>
+                        <div class="recipe-no-results">
+                            <h3>No recipes found</h3>
+
+                            <p>
+                                Try another search, category,
+                                or preparation time.
+                            </p>
+
+                            <a href="{% url 'recipe_feed' %}"
+                               class="btn btn-primary-custom">
+                                View All Recipes
+                            </a>
+                        </div>
 
                     {% endfor %}
 
@@ -295,17 +465,9 @@
 
                 <div class="footer-links">
 
-                    <a href="{% url 'home' %}">
-                        Home
-                    </a>
-
-                    <a href="{% url 'recipe_feed' %}">
-                        Recipes
-                    </a>
-
-                    <a href="{% url 'recipe_submit' %}">
-                        Share a Recipe
-                    </a>
+                    <a href="{% url 'home' %}">Home</a>
+                    <a href="{% url 'recipe_feed' %}">Recipes</a>
+                    <a href="{% url 'recipe_submit' %}">Share a Recipe</a>
 
                 </div>
 
@@ -323,8 +485,204 @@
 
 
     <!-- Bootstrap JavaScript -->
-    <script
-        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+    <!-- Search and Filters Without Page Reloading -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const form = document.getElementById("recipeSearchForm");
+            const searchInput = document.getElementById("recipeSearchInput");
+            const timeSelect = document.getElementById("recipeTimeSelect");
+            const categoryInput = document.getElementById("selectedCategory");
+            const categoryFilters = document.getElementById("categoryFilters");
+            const results = document.getElementById("recipeResults");
+            const clearButton = document.getElementById("clearFilters");
+
+            let currentRequest = null;
+
+            // Build the URL using the selected filters
+            function buildURL() {
+
+                const url = new URL(form.action);
+
+                const search = searchInput.value.trim();
+                const category = categoryInput.value;
+                const maxTime = timeSelect.value;
+
+                if (search) {
+                    url.searchParams.set("q", search);
+                }
+
+                if (category) {
+                    url.searchParams.set("category", category);
+                }
+
+                if (maxTime) {
+                    url.searchParams.set("max_time", maxTime);
+                }
+
+                return url;
+            }
+
+            // Highlight the selected category
+            function updateActiveCategory() {
+
+                const selected = categoryInput.value;
+
+                categoryFilters.querySelectorAll(".filter-button")
+                    .forEach(function (button) {
+
+                        const isActive =
+                            button.dataset.category === selected;
+
+                        button.classList.toggle("active", isActive);
+
+                    });
+            }
+
+            // Load recipe results without refreshing the page
+            async function loadRecipes(url, updateHistory = true) {
+
+                if (currentRequest) {
+                    currentRequest.abort();
+                }
+
+                const controller = new AbortController();
+                currentRequest = controller;
+
+                results.classList.add("is-loading");
+                results.setAttribute("aria-busy", "true");
+
+                try {
+
+                    const response = await fetch(url.toString(), {
+                        signal: controller.signal,
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error("Could not load recipes.");
+                    }
+
+                    const html = await response.text();
+
+                    const parser = new DOMParser();
+
+                    const newPage = parser.parseFromString(
+                        html,
+                        "text/html"
+                    );
+
+                    const newResults =
+                        newPage.getElementById("recipeResults");
+
+                    if (!newResults) {
+                        throw new Error("Recipe results not found.");
+                    }
+
+                    // Replace only the recipe cards
+                    results.innerHTML = newResults.innerHTML;
+
+                    updateActiveCategory();
+
+                    // Update browser URL without reloading
+                    if (updateHistory) {
+                        window.history.pushState(
+                            {},
+                            "",
+                            url.pathname + url.search
+                        );
+                    }
+
+                } catch (error) {
+
+                    if (error.name !== "AbortError") {
+                        console.error(error);
+                        alert("Could not update recipes. Please try again.");
+                    }
+
+                } finally {
+
+                    // Only the newest request can remove loading state
+                    if (currentRequest === controller) {
+                        results.classList.remove("is-loading");
+                        results.removeAttribute("aria-busy");
+                        currentRequest = null;
+                    }
+
+                }
+            }
+
+            // Search button / Enter key
+            form.addEventListener("submit", function (event) {
+
+                event.preventDefault();
+
+                loadRecipes(buildURL());
+
+            });
+
+            // Filter immediately when preparation time changes
+            timeSelect.addEventListener("change", function () {
+
+                loadRecipes(buildURL());
+
+            });
+
+            // Category buttons
+            categoryFilters.addEventListener("click", function (event) {
+
+                const button = event.target.closest("[data-category]");
+
+                if (!button) {
+                    return;
+                }
+
+                event.preventDefault();
+
+                categoryInput.value = button.dataset.category;
+
+                updateActiveCategory();
+
+                loadRecipes(buildURL());
+
+            });
+
+            // Clear all filters
+            clearButton.addEventListener("click", function (event) {
+
+                event.preventDefault();
+
+                searchInput.value = "";
+                timeSelect.value = "";
+                categoryInput.value = "";
+
+                updateActiveCategory();
+
+                loadRecipes(buildURL());
+
+            });
+
+            // Browser Back and Forward buttons
+            window.addEventListener("popstate", function () {
+
+                const params = new URLSearchParams(window.location.search);
+
+                searchInput.value = params.get("q") || "";
+                categoryInput.value = params.get("category") || "";
+                timeSelect.value = params.get("max_time") || "";
+
+                updateActiveCategory();
+
+                loadRecipes(new URL(window.location.href), false);
+
+            });
+
+        });
     </script>
 
 </body>

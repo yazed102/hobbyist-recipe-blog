@@ -3,6 +3,7 @@ import uuid
 
 from django.shortcuts import render, get_object_or_404, redirect
 from django.db import transaction
+from django.db.models import Q
 from django.contrib.auth.hashers import make_password
 from django.core.files.storage import default_storage
 
@@ -62,34 +63,55 @@ def parse_ingredients(text):
     return ingredients
 
 
-# Display and filter recipes
+# Display recipes with search and filters
 def recipe_feed(request):
-
-    categories = Categories.objects.all().order_by('category_id')
 
     recipes = Recipes.objects.all().order_by('recipe_id')
 
-    selected_category = None
+    categories = Categories.objects.all().order_by('category_id')
 
+    # Get search and filter values from the URL
+    search_query = request.GET.get('q', '').strip()
     category_id = request.GET.get('category', '')
+    max_time = request.GET.get('max_time', '')
 
-    # Filter recipes by selected category
+    selected_category = None
+    selected_max_time = ''
+
+    # Search recipes by title or description
+    if search_query:
+        recipes = recipes.filter(
+            Q(title__icontains=search_query) |
+            Q(description__icontains=search_query)
+        )
+
+    # Filter by category
     if category_id.isdigit():
-
         selected_category = int(category_id)
 
         recipes = recipes.filter(
             categoriescategory_id=selected_category
         )
 
+    # Filter by maximum preparation time
+    if max_time in ['15', '30', '60']:
+
+        selected_max_time = max_time
+
+        recipes = recipes.filter(
+            preptime__lte=int(max_time)
+        )
+
     return render(request, 'recipes/feed.html', {
         'recipes': recipes,
         'categories': categories,
-        'selected_category': selected_category
+        'search_query': search_query,
+        'selected_category': selected_category,
+        'selected_max_time': selected_max_time
     })
 
 
-# Display selected recipe
+# Display a selected recipe
 def recipe_detail(request, recipe_id):
 
     recipe = get_object_or_404(
@@ -235,7 +257,7 @@ def recipe_submit(request):
                                 unit=item['unit']
                             )
 
-                        # Save recipe image
+                        # Save an uploaded recipe image
                         image = data.get('recipe_image')
 
                         if image:
