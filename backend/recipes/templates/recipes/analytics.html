@@ -167,6 +167,7 @@
         .ingredient-bar {
             background: #222;
             height: 100%;
+            width: 0;
             border-radius: 30px;
             min-width: 2px;
             transition: width 0.4s ease;
@@ -325,10 +326,11 @@
                 </a>
 
 
-                <!-- SUMMARY -->
+                <!-- SUMMARY STATISTICS -->
                 <div class="analytics-stats">
 
                     <div class="analytics-stat-card">
+
                         <p class="analytics-stat-label">
                             Total Recipes
                         </p>
@@ -336,10 +338,12 @@
                         <div class="analytics-stat-number">
                             {{ total_recipes }}
                         </div>
+
                     </div>
 
 
                     <div class="analytics-stat-card">
+
                         <p class="analytics-stat-label">
                             Unique Ingredients
                         </p>
@@ -347,10 +351,12 @@
                         <div class="analytics-stat-number">
                             {{ total_ingredients }}
                         </div>
+
                     </div>
 
 
                     <div class="analytics-stat-card">
+
                         <p class="analytics-stat-label">
                             Ingredient Uses
                         </p>
@@ -358,12 +364,13 @@
                         <div class="analytics-stat-number">
                             {{ total_uses }}
                         </div>
+
                     </div>
 
                 </div>
 
 
-                <!-- TOP 5 CHART -->
+                <!-- TOP 5 INGREDIENTS CHART -->
                 <div class="analytics-panel">
 
                     <div class="analytics-panel-header">
@@ -406,13 +413,14 @@
                             </div>
 
 
+                            <!-- Ingredient Usage Bar -->
                             <div class="ingredient-track">
 
                                 <div
                                     class="ingredient-bar"
                                     role="img"
                                     aria-label="{{ item.ingredientsingredient__name }} is used in {{ item.usage_count }} recipes"
-                                    style="width: {% widthratio item.usage_count max_count 100 %}%;">
+                                    data-width="{% widthratio item.usage_count max_count 100 %}">
                                 </div>
 
                             </div>
@@ -490,6 +498,16 @@
     <!-- Bootstrap JavaScript -->
     <script
         src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+
+    <!-- Set Ingredient Bar Widths -->
+    <script>
+        document.querySelectorAll(".ingredient-bar").forEach(function(bar) {
+            const width = Number(bar.dataset.width) || 0;
+
+            bar.style.width = Math.max(0, Math.min(100, width)) + "%";
+        });
     </script>
 
 </body>
