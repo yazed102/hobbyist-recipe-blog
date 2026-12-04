@@ -583,7 +583,7 @@ a {
 
 .catalog-hero {
     background-color: #f7f2e8;
-    padding: 85px 0;
+    padding: 68px 0;
 }
 
 .catalog-hero h1 {
@@ -640,7 +640,7 @@ a {
 @media (max-width: 768px) {
 
     .catalog-hero {
-        padding: 65px 0;
+        padding: 52px 0;
     }
 
     .catalog-section {
@@ -713,7 +713,7 @@ a {
 
 .recipe-detail-hero {
     background-color: #f7f2e8;
-    padding: 80px 0;
+    padding: 64px 0;
 }
 
 .recipe-detail-layout {
@@ -724,7 +724,7 @@ a {
 }
 
 .recipe-detail-image {
-    height: 520px;
+    height: 470px;
     overflow: hidden;
     border-radius: 12px;
 }
@@ -850,11 +850,11 @@ a {
 @media (max-width: 576px) {
 
     .recipe-detail-hero {
-        padding: 60px 0;
+        padding: 50px 0;
     }
 
     .recipe-detail-image {
-        height: 300px;
+        height: 280px;
     }
 
     .recipe-detail-intro h1 {
@@ -1045,7 +1045,7 @@ a {
 
 .submission-hero {
     background-color: #f7f2e8;
-    padding: 85px 0;
+    padding: 68px 0;
 }
 
 .submission-hero h1 {
@@ -1169,7 +1169,7 @@ a {
 @media (max-width: 576px) {
 
     .submission-hero {
-        padding: 65px 0;
+        padding: 52px 0;
     }
 
     .submission-section {
@@ -1451,7 +1451,7 @@ section h3 {
     }
 
     .recipe-detail-hero {
-        padding: 50px 0;
+        padding: 42px 0;
     }
 
     .recipe-detail-intro h1 {

@@ -60,6 +60,37 @@
             background: #f9e1de;
             color: #a0342b;
         }
+
+        /* Keep all four recipe details neat */
+        .recipe-detail-meta {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .recipe-detail-meta div {
+            min-width: 0;
+        }
+
+        .recipe-detail-meta span {
+            font-size: 10px;
+            white-space: nowrap;
+        }
+
+        .recipe-detail-meta strong {
+            font-size: 17px;
+        }
+
+        @media (max-width: 576px) {
+            .recipe-detail-meta {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 22px;
+            }
+
+            .recipe-detail-meta strong {
+                font-size: 16px;
+            }
+        }
     </style>
 </head>
 
@@ -95,14 +126,17 @@
                                 Home
                             </a>
                         </li>
+
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'recipe_feed' %}">
                                 Recipes
                             </a>
                         </li>
+
                         <li class="nav-item">
-                            <a class="nav-link nav-link-button"
-                               href="{% url 'recipe_submit' %}">
+                            <a
+                                class="nav-link nav-link-button"
+                                href="{% url 'recipe_submit' %}">
                                 + Share a Recipe
                             </a>
                         </li>
@@ -136,12 +170,14 @@
                         <div class="recipe-detail-image">
 
                             {% if image_url %}
-                                <img src="{{ image_url }}"
-                                     alt="{{ recipe.title }}">
+                                <img
+                                    src="{{ image_url }}"
+                                    alt="{{ recipe.title }}">
 
                             {% elif recipe.imageurl %}
-                                <img src="{{ recipe.imageurl }}"
-                                     alt="{{ recipe.title }}">
+                                <img
+                                    src="{{ recipe.imageurl }}"
+                                    alt="{{ recipe.title }}">
 
                             {% elif recipe.recipe_id == 1 %}
                                 <img
@@ -184,7 +220,7 @@
                                 {{ recipe.description }}
                             </p>
 
-                            <!-- METADATA -->
+                            <!-- RECIPE TIMES AND SERVINGS -->
                             <div class="recipe-detail-meta">
 
                                 <div>
@@ -198,7 +234,18 @@
                                     <span>COOK TIME</span>
                                     <strong>
                                         {{ recipe.cooktime|default_if_none:"N/A" }}
-                                        {% if recipe.cooktime %}min{% endif %}
+                                        {% if recipe.cooktime != None %}min{% endif %}
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>TOTAL TIME</span>
+                                    <strong>
+                                        {% if recipe.cooktime != None %}
+                                            {{ recipe.preptime|add:recipe.cooktime }} min
+                                        {% else %}
+                                            N/A
+                                        {% endif %}
                                     </strong>
                                 </div>
 
@@ -303,6 +350,7 @@
                     <h3>HOBBYIST</h3>
                     <p>Good food, made at home.</p>
                 </div>
+
                 <div class="footer-links">
                     <a href="{% url 'home' %}">Home</a>
                     <a href="{% url 'recipe_feed' %}">Recipes</a>

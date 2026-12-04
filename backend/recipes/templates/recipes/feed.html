@@ -243,6 +243,22 @@
             color: #a0342b;
         }
 
+        /* Prep, Cook and Total Time */
+        .recipe-card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+            color: #555;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .recipe-card-author {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
         /* Mobile layout */
         @media (max-width: 600px) {
             .recipe-search-form {
@@ -259,10 +275,7 @@
                 min-width: 0;
             }
 
-            .recipe-search-input {
-                font-size: 16px;
-            }
-
+            .recipe-search-input,
             .time-dropdown-button {
                 font-size: 16px;
             }
@@ -275,6 +288,11 @@
             .recipe-search-button,
             .recipe-clear-button {
                 min-height: 45px;
+            }
+
+            .recipe-card-meta {
+                gap: 8px 12px;
+                font-size: 12px;
             }
         }
     </style>
@@ -316,15 +334,17 @@
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link active"
-                               href="{% url 'recipe_feed' %}">
+                            <a
+                                class="nav-link active"
+                                href="{% url 'recipe_feed' %}">
                                 Recipes
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link nav-link-button"
-                               href="{% url 'recipe_submit' %}">
+                            <a
+                                class="nav-link nav-link-button"
+                                href="{% url 'recipe_submit' %}">
                                 + Share a Recipe
                             </a>
                         </li>
@@ -335,7 +355,6 @@
             </div>
         </nav>
     </header>
-
 
     <!-- MAIN CONTENT -->
     <main>
@@ -358,7 +377,6 @@
             </div>
         </section>
 
-
         <!-- Recipe Catalog -->
         <section class="catalog-section">
             <div class="container">
@@ -373,13 +391,13 @@
                         <h2>Browse Recipes</h2>
                     </div>
 
-                    <a href="{% url 'recipe_submit' %}"
-                       class="btn btn-primary-custom">
+                    <a
+                        href="{% url 'recipe_submit' %}"
+                        class="btn btn-primary-custom">
                         + Share a Recipe
                     </a>
 
                 </div>
-
 
                 <!-- Search and Preparation Time -->
                 <form
@@ -406,7 +424,7 @@
                         aria-label="Search recipes"
                         value="{{ search_query }}">
 
-                    <!-- Maximum preparation time value -->
+                    <!-- Preparation time -->
                     <input
                         type="hidden"
                         id="recipeTimeValue"
@@ -414,7 +432,9 @@
                         value="{{ selected_max_time }}">
 
                     <!-- Custom Dropdown -->
-                    <details class="time-dropdown" id="recipeTimeDropdown">
+                    <details
+                        class="time-dropdown"
+                        id="recipeTimeDropdown">
 
                         <summary class="time-dropdown-button">
 
@@ -422,8 +442,9 @@
                                 Any Prep Time
                             </span>
 
-                            <span class="time-dropdown-arrow"
-                                  aria-hidden="true">
+                            <span
+                                class="time-dropdown-arrow"
+                                aria-hidden="true">
                                 ▼
                             </span>
 
@@ -463,7 +484,6 @@
 
                     </details>
 
-
                     <!-- Search button -->
                     <button
                         type="submit"
@@ -481,9 +501,10 @@
 
                 </form>
 
-
                 <!-- Category Filters -->
-                <div class="recipe-filters" id="categoryFilters">
+                <div
+                    class="recipe-filters"
+                    id="categoryFilters">
 
                     <a
                         href="{% url 'recipe_feed' %}"
@@ -504,7 +525,6 @@
                     {% endfor %}
 
                 </div>
-
 
                 <!-- Recipe Cards -->
                 <div
@@ -568,7 +588,6 @@
 
                             </div>
 
-
                             <!-- Recipe Information -->
                             <div class="recipe-card-content">
 
@@ -591,10 +610,25 @@
                                     {{ recipe.calculated_difficulty }}
                                 </span>
 
+                                <!-- Preparation and Cooking Times -->
                                 <div class="recipe-card-meta">
-                                    <span>{{ recipe.preptime }} min</span>
-                                    <span>{{ recipe.useruser.fullname }}</span>
+                                    <span>
+                                        Prep: {{ recipe.preptime }} min
+                                    </span>
+
+                                    <span>
+                                        Cook: {{ recipe.cooktime }} min
+                                    </span>
+
+                                    <span>
+                                        Total: {{ recipe.preptime|add:recipe.cooktime }} min
+                                    </span>
                                 </div>
+
+                                <!-- Recipe Author -->
+                                <p class="recipe-card-author">
+                                    By {{ recipe.useruser.fullname }}
+                                </p>
 
                                 <a
                                     href="{% url 'recipe_detail' recipe.recipe_id %}"
@@ -633,7 +667,6 @@
         </section>
 
     </main>
-
 
     <!-- FOOTER -->
     <footer class="site-footer">
@@ -674,12 +707,10 @@
         </div>
     </footer>
 
-
     <!-- Bootstrap JavaScript -->
     <script
         src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
     </script>
-
 
     <!-- Instant Search and Filtering -->
     <script>
@@ -690,6 +721,7 @@
             const timeInput = document.getElementById("recipeTimeValue");
             const timeDropdown = document.getElementById("recipeTimeDropdown");
             const timeLabel = document.getElementById("recipeTimeLabel");
+
             const timeOptions = document.querySelectorAll(
                 ".time-dropdown-option"
             );
@@ -707,8 +739,7 @@
 
             let currentRequest = null;
 
-
-            // Update dropdown label and selected item
+            // Update dropdown label and selected option
             function updateTimeDropdown() {
 
                 const time = timeInput.value;
@@ -726,6 +757,7 @@
                 timeLabel.textContent = label;
 
                 timeOptions.forEach(function (option) {
+
                     const selected = option.dataset.time === time;
 
                     option.classList.toggle("active", selected);
@@ -737,8 +769,7 @@
                 });
             }
 
-
-            // Build the current filter URL
+            // Build current filter URL
             function buildURL() {
 
                 const url = new URL(form.action);
@@ -762,7 +793,6 @@
                 return url;
             }
 
-
             // Highlight selected category
             function updateActiveCategory() {
 
@@ -778,8 +808,7 @@
                     });
             }
 
-
-            // Update results without reloading the page
+            // Update results without reloading page
             async function loadRecipes(url, updateHistory = true) {
 
                 if (currentRequest) {
@@ -822,13 +851,13 @@
                         throw new Error("Recipe results not found.");
                     }
 
-                    // Replace recipe cards only
+                    // Replace recipe cards
                     results.innerHTML = newResults.innerHTML;
 
                     updateActiveCategory();
                     updateTimeDropdown();
 
-                    // Change URL without refreshing
+                    // Update browser URL
                     if (updateHistory) {
                         window.history.pushState(
                             {},
@@ -855,10 +884,8 @@
                         results.removeAttribute("aria-busy");
                         currentRequest = null;
                     }
-
                 }
             }
-
 
             // Handle search
             form.addEventListener("submit", function (event) {
@@ -869,7 +896,6 @@
 
                 loadRecipes(buildURL());
             });
-
 
             // Handle preparation-time selection
             timeOptions.forEach(function (option) {
@@ -886,7 +912,6 @@
                 });
             });
 
-
             // Close dropdown when clicking outside
             document.addEventListener("click", function (event) {
 
@@ -895,8 +920,7 @@
                 }
             });
 
-
-            // Close dropdown using Escape
+            // Close dropdown with Escape
             timeDropdown.addEventListener("keydown", function (event) {
 
                 if (event.key === "Escape") {
@@ -904,7 +928,6 @@
                     timeDropdown.querySelector("summary").focus();
                 }
             });
-
 
             // Category buttons
             categoryFilters.addEventListener("click", function (event) {
@@ -926,7 +949,6 @@
                 loadRecipes(buildURL());
             });
 
-
             // Clear all filters
             clearButton.addEventListener("click", function (event) {
 
@@ -943,7 +965,6 @@
 
                 loadRecipes(buildURL());
             });
-
 
             // Browser Back and Forward
             window.addEventListener("popstate", function () {
@@ -967,8 +988,7 @@
                 );
             });
 
-
-            // Set initial dropdown label
+            // Initial dropdown label
             updateTimeDropdown();
 
         });
