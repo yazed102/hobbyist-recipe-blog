@@ -7,16 +7,205 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Hobbyist Recipe Blog</title>
+    <title>Hobbyist Recipe Blog | Good Food, Made at Home</title>
 
     <!-- Bootstrap 5 -->
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
+        rel="stylesheet">
 
-    <!-- Original CSS -->
+    <!-- Original Hobbyist CSS -->
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        /* Home page improvements */
+
+        .home-hero {
+            overflow: hidden;
+        }
+
+        .home-hero-layout {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            align-items: center;
+            gap: 65px;
+            padding: 60px 0 90px;
+        }
+
+        .home-hero .hero-content {
+            max-width: 620px;
+        }
+
+        .home-hero .hero-content h1 {
+            font-size: clamp(48px, 5.4vw, 85px);
+            line-height: 1.07;
+            letter-spacing: -2.5px;
+        }
+
+        .home-hero .hero-text {
+            max-width: 500px;
+            line-height: 1.8;
+        }
+
+        /* Hero photograph */
+        .home-hero-visual {
+            position: relative;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .home-hero-photo {
+            width: 100%;
+            height: 435px;
+            border-radius: 18px;
+            overflow: hidden;
+            background: #e9e2d6;
+        }
+
+        .home-hero-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .home-hero-note {
+            position: absolute;
+            left: -25px;
+            bottom: 25px;
+            padding: 18px 24px;
+            background: #fff;
+            border: 1px solid #eee8dc;
+            border-radius: 12px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.08);
+        }
+
+        .home-hero-note strong {
+            display: block;
+            color: #222;
+            font-size: 15px;
+            margin-bottom: 3px;
+        }
+
+        .home-hero-note span {
+            color: #777;
+            font-size: 12px;
+        }
+
+        /* Category cards */
+        .categories-grid .category-card {
+            transition: transform 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .categories-grid .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Recipe cards */
+        .recipes-preview-section .recipe-card {
+            transition: transform 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .recipes-preview-section .recipe-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.06);
+        }
+
+        .recipes-preview-section .recipe-card-image {
+            overflow: hidden;
+        }
+
+        .recipes-preview-section .recipe-card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .recipes-preview-section .recipe-card:hover img {
+            transform: scale(1.035);
+        }
+
+        /* Footer links */
+        .site-footer .footer-links a {
+            transition: opacity 0.2s ease;
+        }
+
+        .site-footer .footer-links a:hover {
+            opacity: 0.7;
+        }
+
+        /* Tablet */
+        @media (max-width: 991px) {
+            .home-hero-layout {
+                gap: 30px;
+                padding: 45px 0 70px;
+            }
+
+            .home-hero-photo {
+                height: 360px;
+            }
+
+            .home-hero-note {
+                left: -10px;
+            }
+        }
+
+        /* Mobile */
+        @media (max-width: 767px) {
+            .home-hero-layout {
+                grid-template-columns: 1fr;
+                gap: 35px;
+                padding: 35px 0 55px;
+            }
+
+            .home-hero .hero-content h1 {
+                font-size: clamp(43px, 10vw, 62px);
+                letter-spacing: -1.8px;
+            }
+
+            .home-hero .hero-text {
+                font-size: 15px;
+            }
+
+            .home-hero-photo {
+                height: 300px;
+                border-radius: 12px;
+            }
+
+            .home-hero-note {
+                left: 12px;
+                bottom: 12px;
+                padding: 12px 16px;
+            }
+
+            .home-hero-note strong {
+                font-size: 13px;
+            }
+
+            .home-hero-note span {
+                font-size: 11px;
+            }
+
+            .home-hero .hero-actions {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .categories-grid .category-card,
+            .recipes-preview-section .recipe-card,
+            .recipes-preview-section .recipe-card-image img {
+                transition: none;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -26,7 +215,7 @@
         <nav class="navbar navbar-expand-lg">
             <div class="container">
 
-                <!-- Hobbyist Logo -->
+                <!-- Logo -->
                 <a class="navbar-brand" href="{% url 'home' %}">
                     <span class="brand-mark">H</span>
                     <span>
@@ -35,6 +224,7 @@
                     </span>
                 </a>
 
+                <!-- Mobile Menu -->
                 <button
                     class="navbar-toggler"
                     type="button"
@@ -43,6 +233,7 @@
                     aria-controls="mainNavigation"
                     aria-expanded="false"
                     aria-label="Toggle navigation">
+
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
@@ -50,13 +241,15 @@
                     <ul class="navbar-nav ms-auto align-items-lg-center">
 
                         <li class="nav-item">
-                            <a class="nav-link active" href="{% url 'home' %}">
+                            <a class="nav-link active"
+                               href="{% url 'home' %}">
                                 Home
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'recipe_feed' %}">
+                            <a class="nav-link"
+                               href="{% url 'recipe_feed' %}">
                                 Recipes
                             </a>
                         </li>
@@ -79,36 +272,62 @@
     <!-- MAIN CONTENT -->
     <main>
 
-        <!-- Hero Section -->
-        <section class="hero-section">
+        <!-- HERO SECTION -->
+        <section class="hero-section home-hero">
             <div class="container">
 
-                <div class="hero-content">
+                <div class="home-hero-layout">
 
-                    <p class="hero-eyebrow">
-                        WELCOME TO HOBBYIST
-                    </p>
+                    <!-- Hero Text -->
+                    <div class="hero-content">
 
-                    <h1>
-                        Good food,<br>made at home.
-                    </h1>
+                        <p class="hero-eyebrow">
+                            WELCOME TO HOBBYIST
+                        </p>
 
-                    <p class="hero-text">
-                        Discover simple recipes, homemade favorites,
-                        and delicious ideas shared by food lovers.
-                    </p>
+                        <h1>
+                            Good food,<br>
+                            made at home.
+                        </h1>
 
-                    <div class="hero-actions">
+                        <p class="hero-text">
+                            Discover simple recipes, homemade favorites,
+                            and delicious ideas shared by food lovers.
+                        </p>
 
-                        <a href="{% url 'recipe_feed' %}"
-                           class="btn btn-primary-custom">
-                            Explore Recipes
-                        </a>
+                        <div class="hero-actions">
 
-                        <a href="{% url 'recipe_submit' %}"
-                           class="btn btn-secondary-custom">
-                            Share Your Recipe
-                        </a>
+                            <a
+                                href="{% url 'recipe_feed' %}"
+                                class="btn btn-primary-custom">
+                                Explore Recipes
+                            </a>
+
+                            <a
+                                href="{% url 'recipe_submit' %}"
+                                class="btn btn-secondary-custom">
+                                Share Your Recipe
+                            </a>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Hero Photograph -->
+                    <div class="home-hero-visual">
+
+                        <div class="home-hero-photo">
+                            <img
+                                src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=1000&q=85"
+                                alt="Fresh homemade pasta with vegetables"
+                                fetchpriority="high">
+                        </div>
+
+                        <div class="home-hero-note">
+                            <strong>Made for home cooks</strong>
+                            <span>Discover. Cook. Share.</span>
+                        </div>
 
                     </div>
 
@@ -118,27 +337,34 @@
         </section>
 
 
-        <!-- Recipe of the Day -->
+        <!-- RECIPE OF THE DAY -->
         <section class="featured-recipe-section">
             <div class="container">
 
                 <div class="section-heading">
+
                     <p class="section-eyebrow">
                         FEATURED RECIPE
                     </p>
 
                     <h2>Recipe of the Day</h2>
+
                 </div>
 
 
                 <div class="featured-recipe-card">
 
+                    <!-- Recipe Image -->
                     <div class="featured-recipe-image">
+
                         <img
                             src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=1200&q=80"
-                            alt="Tomato Basil Pasta">
+                            alt="Tomato Basil Pasta"
+                            loading="lazy">
+
                     </div>
 
+                    <!-- Recipe Information -->
                     <div class="featured-recipe-content">
 
                         <p class="recipe-category">
@@ -153,13 +379,13 @@
                         </p>
 
                         <div class="recipe-meta">
-                            <span>25 min</span>
+                            <span>10 min prep</span>
                             <span>Hobbyist</span>
                         </div>
 
-                        <!-- Opens Recipe 4 -->
-                        <a href="{% url 'recipe_detail' 4 %}"
-                           class="recipe-link">
+                        <a
+                            href="{% url 'recipe_detail' 4 %}"
+                            class="recipe-link">
                             View Recipe →
                         </a>
 
@@ -171,7 +397,7 @@
         </section>
 
 
-        <!-- Popular Categories -->
+        <!-- POPULAR CATEGORIES -->
         <section class="categories-section">
             <div class="container">
 
@@ -189,7 +415,7 @@
                 <div class="categories-grid">
 
                     <!-- Pasta -->
-                    <a href="{% url 'recipe_feed' %}"
+                    <a href="{% url 'recipe_feed' %}?category=3"
                        class="category-card">
 
                         <div class="category-icon"></div>
@@ -204,7 +430,7 @@
 
 
                     <!-- Pizza -->
-                    <a href="{% url 'recipe_feed' %}"
+                    <a href="{% url 'recipe_feed' %}?category=4"
                        class="category-card">
 
                         <div class="category-icon"></div>
@@ -219,7 +445,7 @@
 
 
                     <!-- Rice -->
-                    <a href="{% url 'recipe_feed' %}"
+                    <a href="{% url 'recipe_feed' %}?category=5"
                        class="category-card">
 
                         <div class="category-icon"></div>
@@ -234,7 +460,7 @@
 
 
                     <!-- Breakfast -->
-                    <a href="{% url 'recipe_feed' %}"
+                    <a href="{% url 'recipe_feed' %}?category=1"
                        class="category-card">
 
                         <div class="category-icon"></div>
@@ -253,7 +479,7 @@
         </section>
 
 
-        <!-- Featured Recipes -->
+        <!-- FEATURED RECIPES -->
         <section class="recipes-preview-section">
             <div class="container">
 
@@ -274,9 +500,12 @@
                     <article class="recipe-card">
 
                         <div class="recipe-card-image">
+
                             <img
                                 src="https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=800&q=80"
-                                alt="Stack of pancakes">
+                                alt="Stack of pancakes"
+                                loading="lazy">
+
                         </div>
 
                         <div class="recipe-card-content">
@@ -293,13 +522,13 @@
                             </p>
 
                             <div class="recipe-card-meta">
-                                <span>20 min</span>
+                                <span>10 min prep</span>
                                 <span>Hobbyist</span>
                             </div>
 
-                            <!-- Opens Recipe 1 -->
-                            <a href="{% url 'recipe_detail' 1 %}"
-                               class="recipe-link">
+                            <a
+                                href="{% url 'recipe_detail' 1 %}"
+                                class="recipe-link">
                                 View Recipe →
                             </a>
 
@@ -312,15 +541,18 @@
                     <article class="recipe-card">
 
                         <div class="recipe-card-image">
+
                             <img
                                 src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80"
-                                alt="Homemade pizza">
+                                alt="Homemade pizza"
+                                loading="lazy">
+
                         </div>
 
                         <div class="recipe-card-content">
 
                             <p class="recipe-category">
-                                MAIN DISH
+                                PIZZA
                             </p>
 
                             <h3>Homemade Pizza</h3>
@@ -331,13 +563,13 @@
                             </p>
 
                             <div class="recipe-card-meta">
-                                <span>35 min</span>
+                                <span>15 min prep</span>
                                 <span>Hobbyist</span>
                             </div>
 
-                            <!-- Opens Recipe 2 -->
-                            <a href="{% url 'recipe_detail' 2 %}"
-                               class="recipe-link">
+                            <a
+                                href="{% url 'recipe_detail' 2 %}"
+                                class="recipe-link">
                                 View Recipe →
                             </a>
 
@@ -350,9 +582,12 @@
                     <article class="recipe-card">
 
                         <div class="recipe-card-image">
+
                             <img
                                 src="https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=800&q=80"
-                                alt="Fried rice">
+                                alt="Fried rice"
+                                loading="lazy">
+
                         </div>
 
                         <div class="recipe-card-content">
@@ -369,13 +604,13 @@
                             </p>
 
                             <div class="recipe-card-meta">
-                                <span>25 min</span>
+                                <span>10 min prep</span>
                                 <span>Hobbyist</span>
                             </div>
 
-                            <!-- Opens Recipe 3 -->
-                            <a href="{% url 'recipe_detail' 3 %}"
-                               class="recipe-link">
+                            <a
+                                href="{% url 'recipe_detail' 3 %}"
+                                class="recipe-link">
                                 View Recipe →
                             </a>
 
@@ -389,8 +624,9 @@
                 <!-- View All Recipes -->
                 <div class="recipes-preview-action">
 
-                    <a href="{% url 'recipe_feed' %}"
-                       class="btn btn-secondary-custom">
+                    <a
+                        href="{% url 'recipe_feed' %}"
+                        class="btn btn-secondary-custom">
                         View All Recipes
                     </a>
 

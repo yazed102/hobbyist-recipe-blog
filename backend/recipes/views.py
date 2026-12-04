@@ -6,6 +6,7 @@ from django.db import transaction
 from django.db.models import Q, Count, Case, When, Value, CharField
 from django.contrib.auth.hashers import make_password
 from django.core.files.storage import default_storage
+from django.contrib.admin.views.decorators import staff_member_required
 
 from .models import (
     Recipes,
@@ -218,6 +219,7 @@ def recipe_detail(request, recipe_id):
 
 
 # Feature B - Top 5 Most Used Ingredients
+@staff_member_required
 def ingredient_analytics(request):
 
     top_ingredients = (
