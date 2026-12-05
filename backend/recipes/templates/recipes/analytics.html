@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -207,6 +208,76 @@
             color: #fff;
         }
 
+        /* Bookmark icon in desktop navigation */
+        .bookmark-nav-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px !important;
+            border-radius: 7px;
+        }
+
+        .bookmark-nav-link svg {
+            width: 21px;
+            height: 21px;
+            fill: none;
+            stroke: currentColor;
+        }
+
+        .bookmark-nav-link:hover,
+        .bookmark-nav-link:focus-visible {
+            background: #eee6d7;
+            color: #a77b08;
+        }
+
+        /* Mobile bookmark beside hamburger */
+        .mobile-nav-controls {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        .mobile-bookmark-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            color: #222;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .mobile-bookmark-link svg {
+            width: 23px;
+            height: 23px;
+            fill: none;
+            stroke: currentColor;
+        }
+
+        .mobile-bookmark-link:hover {
+            background: #eee6d7;
+            color: #a77b08;
+        }
+
+        .bookmark-nav-link:focus-visible,
+        .mobile-bookmark-link:focus-visible {
+            outline: 2px solid #a77b08;
+            outline-offset: 2px;
+        }
+
+        /* Mobile and tablet */
+        @media (max-width: 991.98px) {
+            .mobile-nav-controls {
+                display: flex;
+            }
+
+            .navbar-collapse .bookmark-nav-link {
+                display: none;
+            }
+        }
+
         @media (max-width: 768px) {
             .analytics-hero {
                 padding: 50px 0;
@@ -244,6 +315,7 @@
         <nav class="navbar navbar-expand-lg">
             <div class="container">
 
+                <!-- Logo -->
                 <a class="navbar-brand" href="{% url 'home' %}">
                     <span class="brand-mark">H</span>
                     <span>
@@ -252,32 +324,96 @@
                     </span>
                 </a>
 
-                <button
-                    class="navbar-toggler"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#mainNavigation"
-                    aria-controls="mainNavigation"
-                    aria-expanded="false"
-                    aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+                <!-- Mobile bookmark and hamburger -->
+                <div class="mobile-nav-controls">
 
-                <div class="collapse navbar-collapse" id="mainNavigation">
+                    <a
+                        href="{% url 'recipe_bookmarks' %}"
+                        class="mobile-bookmark-link"
+                        aria-label="My Bookmarks"
+                        title="My Bookmarks">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                    </a>
+
+                    <button
+                        class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNavigation"
+                        aria-controls="mainNavigation"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+
+                </div>
+
+                <!-- Navigation links -->
+                <div class="collapse navbar-collapse"
+                     id="mainNavigation">
+
                     <ul class="navbar-nav ms-auto align-items-lg-center">
 
+                        <!-- Bookmark icon -->
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'home' %}">
+                            <a
+                                class="nav-link bookmark-nav-link"
+                                href="{% url 'recipe_bookmarks' %}"
+                                aria-label="My Bookmarks"
+                                title="My Bookmarks">
+
+                                <svg viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.8"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round"
+                                     aria-hidden="true">
+
+                                    <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                                </svg>
+                            </a>
+                        </li>
+
+                        <!-- Home -->
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               href="{% url 'home' %}">
                                 Home
                             </a>
                         </li>
 
+                        <!-- Recipes -->
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'recipe_feed' %}">
+                            <a class="nav-link"
+                               href="{% url 'recipe_feed' %}">
                                 Recipes
                             </a>
                         </li>
 
+                        <!-- Visible to administrators only -->
+                        {% if request.user.is_staff %}
+                        <li class="nav-item">
+                            <a class="nav-link active"
+                               href="{% url 'ingredient_analytics' %}"
+                               aria-current="page">
+                                Analytics
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        <!-- Submit Recipe -->
                         <li class="nav-item">
                             <a class="nav-link nav-link-button"
                                href="{% url 'recipe_submit' %}">
@@ -293,9 +429,10 @@
     </header>
 
 
-    <!-- DASHBOARD HERO -->
+    <!-- DASHBOARD -->
     <main>
 
+        <!-- DASHBOARD HERO -->
         <section class="analytics-hero">
             <div class="container">
 
@@ -328,6 +465,7 @@
                 <!-- SUMMARY STATISTICS -->
                 <div class="analytics-stats">
 
+                    <!-- Total Recipes -->
                     <div class="analytics-stat-card">
 
                         <p class="analytics-stat-label">
@@ -341,6 +479,7 @@
                     </div>
 
 
+                    <!-- Unique Ingredients -->
                     <div class="analytics-stat-card">
 
                         <p class="analytics-stat-label">
@@ -354,6 +493,7 @@
                     </div>
 
 
+                    <!-- Ingredient Uses -->
                     <div class="analytics-stat-card">
 
                         <p class="analytics-stat-label">
@@ -392,6 +532,7 @@
 
                         <div class="ingredient-item">
 
+                            <!-- Name and Usage -->
                             <div class="ingredient-label-row">
 
                                 <div class="ingredient-name">
@@ -441,6 +582,7 @@
                         and RecipeIngredients tables in PostgreSQL.
                     </p>
 
+                    <!-- Refresh -->
                     <a href="{% url 'ingredient_analytics' %}"
                        class="analytics-refresh">
                         Refresh Analytics

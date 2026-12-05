@@ -1,0 +1,734 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ recipe.title }} | Hobbyist Recipe Blog</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        .recipe-image-placeholder {
+            width: 100%;
+            height: 100%;
+            min-height: 300px;
+            background-color: #eae6df;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #777;
+            text-align: center;
+        }
+
+        .recipe-detail-image img {
+            width: 100%;
+            height: 100%;
+            min-height: 300px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .difficulty-badge {
+            display: inline-flex;
+            align-items: center;
+            width: fit-content;
+            padding: 7px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .difficulty-easy {
+            background: #e5f1e7;
+            color: #276738;
+        }
+
+        .difficulty-medium {
+            background: #fff2d5;
+            color: #90620a;
+        }
+
+        .difficulty-hard {
+            background: #f9e1de;
+            color: #a0342b;
+        }
+
+        .recipe-detail-meta {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .recipe-detail-meta div {
+            min-width: 0;
+        }
+
+        .recipe-detail-meta span {
+            font-size: 10px;
+            white-space: nowrap;
+        }
+
+        .recipe-detail-meta strong {
+            font-size: 17px;
+        }
+
+        /* Submission success message */
+        .recipe-success-message {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin: 25px 0 0;
+            padding: 17px 20px;
+            border: 1px solid #a5cfaa;
+            border-radius: 9px;
+            background: #eaf6ec;
+            color: #256136;
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        .recipe-success-message svg {
+            width: 22px;
+            height: 22px;
+            flex: none;
+        }
+
+        /* Desktop bookmark */
+        .bookmark-nav-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px !important;
+            border-radius: 7px;
+        }
+
+        .bookmark-nav-link svg {
+            width: 21px;
+            height: 21px;
+            fill: none;
+            stroke: currentColor;
+        }
+
+        .bookmark-nav-link:hover,
+        .bookmark-nav-link:focus-visible {
+            background: #eee6d7;
+            color: #a77b08;
+        }
+
+        /* Mobile bookmark beside hamburger */
+        .mobile-nav-controls {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        .mobile-bookmark-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            color: #222;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .mobile-bookmark-link svg {
+            width: 23px;
+            height: 23px;
+            fill: none;
+            stroke: currentColor;
+        }
+
+        .mobile-bookmark-link:hover {
+            color: #a77b08;
+            background: #eee6d7;
+        }
+
+        .bookmark-nav-link:focus-visible,
+        .mobile-bookmark-link:focus-visible {
+            outline: 2px solid #a77b08;
+            outline-offset: 2px;
+        }
+
+        /* Difficulty + bookmark */
+        .recipe-detail-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .recipe-bookmark-form {
+            margin: 0;
+        }
+
+        .recipe-bookmark-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-height: 40px;
+            padding: 9px 17px;
+            background: transparent;
+            border: 1px solid #c9c1b2;
+            border-radius: 8px;
+            color: #252525;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition:
+                background-color 0.2s ease,
+                border-color 0.2s ease,
+                color 0.2s ease;
+        }
+
+        .recipe-bookmark-button:hover {
+            background: #f1e9d9;
+            border-color: #b48d36;
+        }
+
+        .recipe-bookmark-button.saved {
+            background: #252525;
+            border-color: #252525;
+            color: #fff;
+        }
+
+        .recipe-bookmark-button.saved:hover {
+            background: #444;
+        }
+
+        .recipe-bookmark-button svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+        }
+
+        .recipe-bookmark-button.saved svg {
+            fill: currentColor;
+        }
+
+        .recipe-bookmark-button:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
+        .recipe-bookmark-button:focus-visible {
+            outline: 2px solid #b48d36;
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 991.98px) {
+            .mobile-nav-controls {
+                display: flex;
+            }
+
+            .navbar-collapse .bookmark-nav-link {
+                display: none;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .recipe-detail-meta {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 22px;
+            }
+
+            .recipe-detail-meta strong {
+                font-size: 16px;
+            }
+
+            .recipe-detail-actions {
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HEADER -->
+    <header>
+        <nav class="navbar navbar-expand-lg">
+            <div class="container">
+
+                <a class="navbar-brand" href="{% url 'home' %}">
+                    <span class="brand-mark">H</span>
+                    <span>
+                        <strong>HOBBYIST</strong>
+                        <small>Recipe Blog</small>
+                    </span>
+                </a>
+
+                <div class="mobile-nav-controls">
+                    <a
+                        href="{% url 'recipe_bookmarks' %}"
+                        class="mobile-bookmark-link"
+                        aria-label="My Bookmarks"
+                        title="My Bookmarks">
+
+                        <svg viewBox="0 0 24 24"
+                             width="23" height="23"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+                            <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                    </a>
+
+                    <button
+                        class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNavigation"
+                        aria-controls="mainNavigation"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                </div>
+
+                <div class="collapse navbar-collapse" id="mainNavigation">
+                    <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                        <!-- Bookmark first -->
+                        <li class="nav-item">
+                            <a
+                                class="nav-link bookmark-nav-link"
+                                href="{% url 'recipe_bookmarks' %}"
+                                aria-label="My Bookmarks"
+                                title="My Bookmarks">
+                                <svg viewBox="0 0 24 24"
+                                     width="21" height="21"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.8"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round"
+                                     aria-hidden="true">
+                                    <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                                </svg>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'home' %}">
+                                Home
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'recipe_feed' %}">
+                                Recipes
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-button"
+                               href="{% url 'recipe_submit' %}">
+                                + Share a Recipe
+                            </a>
+                        </li>
+
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- Back to Recipes -->
+        <div class="recipe-detail-navigation">
+            <div class="container">
+                <a
+                    href="{% url 'recipe_feed' %}"
+                    class="back-to-recipes">
+                    ← Back to Recipes
+                </a>
+            </div>
+        </div>
+
+        <!-- Submission success notification -->
+        {% if messages %}
+            <div class="container">
+                {% for message in messages %}
+                    {% if 'success' in message.tags %}
+                        <div class="recipe-success-message"
+                             role="status">
+
+                            <svg viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="2"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round"
+                                 aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="m8 12 3 3 5-6"></path>
+                            </svg>
+
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <article>
+
+            <!-- RECIPE HERO -->
+            <section class="recipe-detail-hero">
+                <div class="container">
+                    <div class="recipe-detail-layout">
+
+                        <!-- IMAGE -->
+                        <div class="recipe-detail-image">
+
+                            {% if image_url %}
+                                <img
+                                    src="{{ image_url }}"
+                                    alt="{{ recipe.title }}">
+
+                            {% elif recipe.imageurl %}
+                                <img
+                                    src="{{ recipe.imageurl }}"
+                                    alt="{{ recipe.title }}">
+
+                            {% elif recipe.recipe_id == 1 %}
+                                <img
+                                    src="https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=1200&q=80"
+                                    alt="Pancakes">
+
+                            {% elif recipe.recipe_id == 2 %}
+                                <img
+                                    src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=1200&q=80"
+                                    alt="Homemade Pizza">
+
+                            {% elif recipe.recipe_id == 3 %}
+                                <img
+                                    src="https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=1200&q=80"
+                                    alt="Fried Rice">
+
+                            {% elif recipe.recipe_id == 4 %}
+                                <img
+                                    src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=1200&q=80"
+                                    alt="Tomato Basil Pasta">
+
+                            {% else %}
+                                <div class="recipe-image-placeholder">
+                                    Photo Coming Soon
+                                </div>
+                            {% endif %}
+
+                        </div>
+
+                        <!-- RECIPE INFORMATION -->
+                        <div class="recipe-detail-intro">
+
+                            <p class="section-eyebrow">
+                                {{ recipe.categoriescategory.name }}
+                            </p>
+
+                            <h1>{{ recipe.title }}</h1>
+
+                            <p class="recipe-detail-description">
+                                {{ recipe.description }}
+                            </p>
+
+                            <div class="recipe-detail-meta">
+
+                                <div>
+                                    <span>PREP TIME</span>
+                                    <strong>
+                                        {{ recipe.preptime }} min
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>COOK TIME</span>
+                                    <strong>
+                                        {{ recipe.cooktime|default_if_none:"N/A" }}
+                                        {% if recipe.cooktime != None %}min{% endif %}
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>TOTAL TIME</span>
+                                    <strong>
+                                        {% if recipe.cooktime != None %}
+                                            {{ recipe.preptime|add:recipe.cooktime }} min
+                                        {% else %}
+                                            N/A
+                                        {% endif %}
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>SERVINGS</span>
+                                    <strong>
+                                        {{ recipe.servings|default_if_none:"N/A" }}
+                                    </strong>
+                                </div>
+
+                            </div>
+
+                            <!-- Difficulty and bookmark -->
+                            <div class="recipe-detail-actions">
+
+                                <span class="difficulty-badge
+                                    {% if difficulty == 'Easy' %}difficulty-easy
+                                    {% elif difficulty == 'Medium' %}difficulty-medium
+                                    {% else %}difficulty-hard{% endif %}">
+
+                                    {{ difficulty }} Difficulty
+                                </span>
+
+                                <form
+                                    id="recipeBookmarkForm"
+                                    class="recipe-bookmark-form"
+                                    method="POST"
+                                    action="{% url 'toggle_bookmark' recipe.recipe_id %}">
+
+                                    {% csrf_token %}
+
+                                    <input
+                                        type="hidden"
+                                        name="next"
+                                        value="{{ request.get_full_path }}">
+
+                                    <button
+                                        id="recipeBookmarkButton"
+                                        type="submit"
+                                        class="recipe-bookmark-button {% if is_bookmarked %}saved{% endif %}"
+                                        aria-pressed="{% if is_bookmarked %}true{% else %}false{% endif %}"
+                                        aria-label="{% if is_bookmarked %}Remove {{ recipe.title }} from bookmarks{% else %}Save {{ recipe.title }} to bookmarks{% endif %}">
+
+                                        <svg viewBox="0 0 24 24"
+                                             width="18" height="18"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             stroke-width="1.8"
+                                             stroke-linecap="round"
+                                             stroke-linejoin="round"
+                                             aria-hidden="true">
+
+                                            <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                                        </svg>
+
+                                        <span id="recipeBookmarkLabel">
+                                            {% if is_bookmarked %}
+                                                Saved
+                                            {% else %}
+                                                Save Recipe
+                                            {% endif %}
+                                        </span>
+                                    </button>
+                                </form>
+
+                            </div>
+
+                            <p class="recipe-author">
+                                Recipe by
+                                <strong>
+                                    {{ recipe.useruser.fullname }}
+                                </strong>
+                            </p>
+
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- INGREDIENTS AND INSTRUCTIONS -->
+            <section class="recipe-information-section">
+                <div class="container">
+                    <div class="recipe-information-grid">
+
+                        <div class="recipe-ingredients">
+
+                            <p class="section-eyebrow">
+                                WHAT YOU NEED
+                            </p>
+
+                            <h2>Ingredients</h2>
+
+                            <ul>
+                                {% for item in ingredients %}
+                                    <li>
+                                        {{ item.quantity }}
+                                        {{ item.unit }}
+                                        {{ item.ingredientsingredient.name }}
+                                    </li>
+                                {% empty %}
+                                    <li>No ingredients available.</li>
+                                {% endfor %}
+                            </ul>
+
+                        </div>
+
+                        <div class="recipe-instructions">
+
+                            <p class="section-eyebrow">
+                                HOW TO MAKE IT
+                            </p>
+
+                            <h2>Instructions</h2>
+
+                            {% if instructions %}
+                                <ol>
+                                    {% for step in instructions %}
+                                        <li>{{ step }}</li>
+                                    {% endfor %}
+                                </ol>
+                            {% else %}
+                                <p>
+                                    Cooking instructions have not
+                                    been added for this recipe yet.
+                                </p>
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+        </article>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-content">
+
+                <div>
+                    <h3>HOBBYIST</h3>
+                    <p>Good food, made at home.</p>
+                </div>
+
+                <div class="footer-links">
+                    <a href="{% url 'home' %}">Home</a>
+                    <a href="{% url 'recipe_feed' %}">Recipes</a>
+                    <a href="{% url 'recipe_bookmarks' %}">
+                        My Bookmarks
+                    </a>
+                    <a href="{% url 'recipe_submit' %}">
+                        Share a Recipe
+                    </a>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>
+                    &copy; 2026 Hobbyist Recipe Blog.
+                    All rights reserved.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    <!-- Bookmarks without reloading -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const bookmarkForm = document.getElementById(
+                "recipeBookmarkForm"
+            );
+
+            const bookmarkButton = document.getElementById(
+                "recipeBookmarkButton"
+            );
+
+            const bookmarkLabel = document.getElementById(
+                "recipeBookmarkLabel"
+            );
+
+            if (!bookmarkForm || !bookmarkButton) {
+                return;
+            }
+
+            bookmarkForm.addEventListener("submit", async function (event) {
+
+                event.preventDefault();
+
+                if (bookmarkButton.disabled) {
+                    return;
+                }
+
+                const wasSaved = bookmarkButton.classList.contains(
+                    "saved"
+                );
+
+                bookmarkButton.disabled = true;
+
+                try {
+                    const response = await fetch(bookmarkForm.action, {
+                        method: "POST",
+                        body: new FormData(bookmarkForm),
+                        credentials: "same-origin",
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error("Could not update bookmark.");
+                    }
+
+                    const isSaved = !wasSaved;
+
+                    bookmarkButton.classList.toggle(
+                        "saved",
+                        isSaved
+                    );
+
+                    bookmarkButton.setAttribute(
+                        "aria-pressed",
+                        isSaved ? "true" : "false"
+                    );
+
+                    bookmarkButton.setAttribute(
+                        "aria-label",
+                        isSaved
+                            ? "Remove {{ recipe.title|escapejs }} from bookmarks"
+                            : "Save {{ recipe.title|escapejs }} to bookmarks"
+                    );
+
+                    bookmarkLabel.textContent = isSaved
+                        ? "Saved"
+                        : "Save Recipe";
+
+                } catch (error) {
+                    console.error(error);
+
+                    alert(
+                        "Could not update your bookmark. Please try again."
+                    );
+
+                } finally {
+                    bookmarkButton.disabled = false;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

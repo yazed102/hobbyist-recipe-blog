@@ -477,6 +477,16 @@
                             </a>
                         </li>
 
+                        {% if request.user.is_staff %}
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               href="{% url 'ingredient_analytics' %}">
+                                Analytics
+                            </a>
+                        </li>
+                        {% endif %}
+
+
                         <!-- Desktop bookmark icon -->
                         <li class="nav-item">
                             <a

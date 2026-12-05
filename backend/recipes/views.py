@@ -1,9 +1,11 @@
 
 import uuid
+import logging
 
 from django.shortcuts import render, get_object_or_404, redirect
 from django.db import transaction
 from django.db.models import Q, Count, Case, When, Value, CharField
+from django.contrib import messages
 from django.contrib.auth.hashers import make_password
 from django.core.files.storage import default_storage
 from django.contrib.admin.views.decorators import staff_member_required
@@ -17,29 +19,29 @@ from .models import (
     Users,
     Ingredients
 )
+
 from .forms import RecipeForm
 
 
-# Feature D - Calculate difficulty using preparation time
-def calculate_difficulty(prep_time):
+logger = logging.getLogger(__name__)
 
+
+# FEATURE D: Automatic difficulty
+def calculate_difficulty(prep_time):
     if prep_time <= 15:
         return "Easy"
-
     elif prep_time <= 30:
         return "Medium"
-
     else:
         return "Hard"
 
 
-# Check and separate ingredients
+# Check submitted ingredients
 def parse_ingredients(text):
     ingredients = []
     used_names = set()
 
-    for line in text.strip().splitlines():
-
+    for line_number, line in enumerate(text.strip().splitlines(), start=1):
         if not line.strip():
             continue
 
@@ -47,7 +49,8 @@ def parse_ingredients(text):
 
         if len(parts) != 3:
             raise ValueError(
-                "Use this format: quantity | unit | ingredient"
+                f"Ingredient line {line_number}: "
+                "use quantity | unit | ingredient name."
             )
 
         quantity = parts[0].strip()
@@ -56,44 +59,41 @@ def parse_ingredients(text):
 
         if not quantity or not unit or not name:
             raise ValueError(
-                "Quantity, unit, and ingredient name are required."
+                f"Ingredient line {line_number}: "
+                "quantity, unit, and name are required."
             )
 
         if len(quantity) > 50 or len(unit) > 50 or len(name) > 100:
             raise ValueError(
-                "One of your ingredient entries is too long."
+                f"Ingredient line {line_number} is too long."
             )
 
         if name.lower() in used_names:
             raise ValueError(
-                "Please enter each ingredient only once."
+                f"Ingredient '{name}' is listed more than once."
             )
 
         used_names.add(name.lower())
 
         ingredients.append({
-            'quantity': quantity,
-            'unit': unit,
-            'name': name
+            "quantity": quantity,
+            "unit": unit,
+            "name": name
         })
 
     if not ingredients:
-        raise ValueError(
-            "Please enter at least one ingredient."
-        )
+        raise ValueError("Please enter at least one ingredient.")
 
     return ingredients
 
 
-# Feature C - Get saved bookmark IDs from Django sessions
+# FEATURE C: Get recipe bookmarks
 def get_bookmark_ids(request):
-
-    saved_ids = request.session.get('bookmarked_recipe_ids', [])
+    saved_ids = request.session.get("bookmarked_recipe_ids", [])
 
     if not isinstance(saved_ids, list):
         return []
 
-    # Only keep valid integer recipe IDs
     valid_ids = []
 
     for recipe_id in saved_ids:
@@ -104,12 +104,10 @@ def get_bookmark_ids(request):
     return valid_ids
 
 
-# Recipe Catalog - Search, Filters and Difficulty
+# Recipe Catalog
 def recipe_feed(request):
+    recipes = Recipes.objects.all().order_by("recipe_id")
 
-    recipes = Recipes.objects.all().order_by('recipe_id')
-
-    # Calculate a badge for existing recipes as well
     recipes = recipes.annotate(
         calculated_difficulty=Case(
             When(preptime__lte=15, then=Value("Easy")),
@@ -119,53 +117,47 @@ def recipe_feed(request):
         )
     )
 
-    categories = Categories.objects.all().order_by('category_id')
+    categories = Categories.objects.all().order_by("category_id")
 
-    search_query = request.GET.get('q', '').strip()
-    category_id = request.GET.get('category', '')
-    max_time = request.GET.get('max_time', '')
+    search_query = request.GET.get("q", "").strip()
+    category_id = request.GET.get("category", "")
+    max_time = request.GET.get("max_time", "")
 
     selected_category = None
-    selected_max_time = ''
+    selected_max_time = ""
 
-    # Search by title or description
     if search_query:
         recipes = recipes.filter(
             Q(title__icontains=search_query) |
             Q(description__icontains=search_query)
         )
 
-    # Filter by category
     if category_id.isdigit():
-
         selected_category = int(category_id)
 
         recipes = recipes.filter(
             categoriescategory_id=selected_category
         )
 
-    # Filter by maximum preparation time
-    if max_time in ['15', '30', '60']:
-
+    if max_time in ["15", "30", "60"]:
         selected_max_time = max_time
 
         recipes = recipes.filter(
             preptime__lte=int(max_time)
         )
 
-    return render(request, 'recipes/feed.html', {
-        'recipes': recipes,
-        'categories': categories,
-        'search_query': search_query,
-        'selected_category': selected_category,
-        'selected_max_time': selected_max_time,
-        'bookmarked_recipe_ids': get_bookmark_ids(request)
+    return render(request, "recipes/feed.html", {
+        "recipes": recipes,
+        "categories": categories,
+        "search_query": search_query,
+        "selected_category": selected_category,
+        "selected_max_time": selected_max_time,
+        "bookmarked_recipe_ids": get_bookmark_ids(request)
     })
 
 
-# Display selected recipe
+# Recipe Details
 def recipe_detail(request, recipe_id):
-
     recipe = get_object_or_404(
         Recipes,
         recipe_id=recipe_id
@@ -178,7 +170,6 @@ def recipe_detail(request, recipe_id):
     instructions = []
 
     if recipe.instructions:
-
         instructions = [
             step.strip()
             for step in recipe.instructions.splitlines()
@@ -231,29 +222,28 @@ def recipe_detail(request, recipe_id):
 
     difficulty = calculate_difficulty(recipe.preptime)
 
-    return render(request, 'recipes/detail.html', {
-        'recipe': recipe,
-        'ingredients': ingredients,
-        'instructions': instructions,
-        'image_url': image_url,
-        'difficulty': difficulty,
-        'is_bookmarked': recipe.recipe_id in get_bookmark_ids(request)
+    return render(request, "recipes/detail.html", {
+        "recipe": recipe,
+        "ingredients": ingredients,
+        "instructions": instructions,
+        "image_url": image_url,
+        "difficulty": difficulty,
+        "is_bookmarked": recipe.recipe_id in get_bookmark_ids(request)
     })
 
 
-# Feature B - Top 5 Most Used Ingredients
+# FEATURE B: Top 5 Most Used Ingredients
 @staff_member_required
 def ingredient_analytics(request):
-
     top_ingredients = (
         Recipeingredients.objects
-        .values('ingredientsingredient__name')
+        .values("ingredientsingredient__name")
         .annotate(
-            usage_count=Count('recipesrecipe', distinct=True)
+            usage_count=Count("recipesrecipe", distinct=True)
         )
         .order_by(
-            '-usage_count',
-            'ingredientsingredient__name'
+            "-usage_count",
+            "ingredientsingredient__name"
         )[:5]
     )
 
@@ -264,20 +254,19 @@ def ingredient_analytics(request):
     max_count = 0
 
     if top_ingredients:
-        max_count = top_ingredients[0]['usage_count']
+        max_count = top_ingredients[0]["usage_count"]
 
-    return render(request, 'recipes/analytics.html', {
-        'top_ingredients': top_ingredients,
-        'total_recipes': total_recipes,
-        'total_ingredients': total_ingredients,
-        'total_uses': total_uses,
-        'max_count': max_count
+    return render(request, "recipes/analytics.html", {
+        "top_ingredients": top_ingredients,
+        "total_recipes": total_recipes,
+        "total_ingredients": total_ingredients,
+        "total_uses": total_uses,
+        "max_count": max_count
     })
 
 
-# Feature C - Show all bookmarked recipes
+# FEATURE C: Bookmark collection
 def recipe_bookmarks(request):
-
     saved_ids = get_bookmark_ids(request)
 
     recipes = (
@@ -291,20 +280,18 @@ def recipe_bookmarks(request):
                 output_field=CharField()
             )
         )
-        .order_by('recipe_id')
+        .order_by("recipe_id")
     )
 
-    return render(request, 'recipes/bookmarks.html', {
-        'recipes': recipes,
-        'bookmarked_recipe_ids': saved_ids
+    return render(request, "recipes/bookmarks.html", {
+        "recipes": recipes,
+        "bookmarked_recipe_ids": saved_ids
     })
 
 
-# Feature C - Save or remove a recipe from bookmarks
+# FEATURE C: Save or remove bookmark
 @require_POST
 def toggle_bookmark(request, recipe_id):
-
-    # Make sure this recipe actually exists
     get_object_or_404(Recipes, recipe_id=recipe_id)
 
     saved_ids = get_bookmark_ids(request)
@@ -314,11 +301,9 @@ def toggle_bookmark(request, recipe_id):
     else:
         saved_ids.append(recipe_id)
 
-    # Save the updated list in the browser's Django session
-    request.session['bookmarked_recipe_ids'] = saved_ids
+    request.session["bookmarked_recipe_ids"] = saved_ids
 
-    # Return to the page the visitor came from
-    next_page = request.POST.get('next', '')
+    next_page = request.POST.get("next", "")
 
     if next_page and url_has_allowed_host_and_scheme(
         url=next_page,
@@ -327,33 +312,29 @@ def toggle_bookmark(request, recipe_id):
     ):
         return redirect(next_page)
 
-    return redirect('recipe_bookmarks')
+    return redirect("recipe_bookmarks")
 
 
-# Submit a new recipe
+# STEP 35.5: Improved Recipe Submission
 def recipe_submit(request):
+    categories = Categories.objects.all().order_by("category_id")
 
-    categories = Categories.objects.all().order_by('category_id')
-    error = None
-
-    if request.method == 'POST':
-
+    if request.method == "POST":
         form = RecipeForm(request.POST, request.FILES)
 
         if form.is_valid():
-
             data = form.cleaned_data
 
+            # Check ingredient format before saving anything
             try:
                 ingredient_list = parse_ingredients(
-                    data['ingredients']
+                    data["ingredients"]
                 )
 
-            except ValueError as e:
-                error = str(e)
+            except ValueError as error:
+                form.add_error("ingredients", str(error))
 
             else:
-
                 saved_image_path = None
 
                 try:
@@ -366,61 +347,61 @@ def recipe_submit(request):
                             username=f"chef_{unique_id[:12]}",
                             useremail=f"{unique_id}@example.invalid",
                             userpass=make_password(None),
-                            fullname=data['author_name']
+                            fullname=data["author_name"]
                         )
 
-                        # Calculate difficulty automatically
+                        # Automatic difficulty rating
                         difficulty = calculate_difficulty(
-                            data['prep_time']
+                            data["prep_time"]
                         )
 
-                        # Save recipe and calculated difficulty
+                        # Create recipe
                         recipe = Recipes.objects.create(
                             useruser=author,
-                            categoriescategory=data['category'],
-                            title=data['title'],
-                            description=data['description'],
-                            preptime=data['prep_time'],
-                            cooktime=data['cook_time'],
-                            servings=data['servings'],
+                            categoriescategory=data["category"],
+                            title=data["title"],
+                            description=data["description"],
+                            preptime=data["prep_time"],
+                            cooktime=data["cook_time"],
+                            servings=data["servings"],
                             difficulty=difficulty,
-                            cuisine=data['cuisine'],
-                            instructions=data['instructions']
+                            cuisine=data["cuisine"],
+                            instructions=data["instructions"]
                         )
 
-                        # Save ingredients
+                        # Create recipe ingredient relationships
                         for item in ingredient_list:
-
                             ingredient = Ingredients.objects.filter(
-                                name__iexact=item['name']
+                                name__iexact=item["name"]
                             ).first()
 
                             if ingredient is None:
-
                                 ingredient = Ingredients.objects.create(
-                                    name=item['name'],
+                                    name=item["name"],
                                     ing_category="Other"
                                 )
 
                             Recipeingredients.objects.create(
                                 recipesrecipe=recipe,
                                 ingredientsingredient=ingredient,
-                                quantity=item['quantity'],
-                                unit=item['unit']
+                                quantity=item["quantity"],
+                                unit=item["unit"]
                             )
 
-                        # Save optional recipe image
-                        image = data.get('recipe_image')
+                        # Optional image
+                        image = data.get("recipe_image")
 
                         if image:
-
-                            extension = image.name.rsplit(".", 1)[-1].lower()
+                            extension = image.name.rsplit(
+                                ".", 1
+                            )[-1].lower()
 
                             if extension not in (
-                                'jpg', 'jpeg', 'png', 'gif', 'webp'
+                                "jpg", "jpeg", "png", "gif", "webp"
                             ):
                                 raise ValueError(
-                                    "Please upload a JPG, PNG, GIF, or WebP image."
+                                    "Please upload a JPG, PNG, GIF, "
+                                    "or WebP image."
                                 )
 
                             filename = (
@@ -434,27 +415,38 @@ def recipe_submit(request):
                             )
 
                             recipe.image_path = saved_image_path
-                            recipe.save(update_fields=['image_path'])
+                            recipe.save(
+                                update_fields=["image_path"]
+                            )
+
+                    # Show success on the recipe details page
+                    messages.success(
+                        request,
+                        "Your recipe was submitted successfully!"
+                    )
 
                     return redirect(
-                        'recipe_detail',
+                        "recipe_detail",
                         recipe_id=recipe.recipe_id
                     )
 
                 except Exception:
+                    logger.exception("Recipe submission failed")
 
+                    # Clean up image if the database transaction fails
                     if saved_image_path:
                         default_storage.delete(saved_image_path)
 
-                    error = (
+                    form.add_error(
+                        None,
                         "The recipe could not be saved. "
                         "Please check your information and try again."
                     )
 
-        else:
-            error = "Please check your recipe information."
+    else:
+        form = RecipeForm()
 
-    return render(request, 'recipes/submit.html', {
-        'categories': categories,
-        'error': error
+    return render(request, "recipes/submit.html", {
+        "categories": categories,
+        "form": form
     })

@@ -2,23 +2,17 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Share a Recipe | Hobbyist Recipe Blog</title>
 
-    <!-- Bootstrap 5 -->
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
         rel="stylesheet">
-
-    <!-- Original Hobbyist CSS -->
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 
     <style>
-        /* Automatic difficulty information */
         .difficulty-notice {
             padding: 14px 18px;
             background: #f7f2e9;
@@ -33,7 +27,6 @@
             margin: 6px 0 0;
         }
 
-        /* Keep form elements inside their container */
         .submission-form-wrapper,
         .submission-form-wrapper form,
         .submission-form-wrapper .form-group {
@@ -50,7 +43,6 @@
         .custom-dropdown {
             position: relative;
             width: 100%;
-            max-width: 100%;
             min-width: 0;
         }
 
@@ -116,8 +108,6 @@
             right: 0;
             z-index: 30;
             width: 100%;
-            max-width: 100%;
-            box-sizing: border-box;
             padding: 6px;
             background: #fff;
             border: 1px solid #ded8cc;
@@ -152,7 +142,8 @@
             color: #fff;
         }
 
-        .custom-dropdown.error .custom-dropdown-button {
+        .custom-dropdown.error .custom-dropdown-button,
+        .submission-form-wrapper .field-invalid {
             border-color: #c83e36;
         }
 
@@ -165,6 +156,48 @@
 
         .dropdown-error.visible {
             display: block;
+        }
+
+        /* Server validation messages */
+        .field-error {
+            display: block;
+            margin: 7px 0 0;
+            color: #b12f29;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .form-error-summary {
+            padding: 17px 20px;
+            margin: 0 0 28px;
+            background: #fff1ef;
+            border: 1px solid #e3b8b3;
+            border-radius: 9px;
+            color: #8a2d25;
+        }
+
+        .form-error-summary strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .form-error-summary ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .form-error-summary li {
+            margin: 5px 0;
+        }
+
+        .form-error-summary a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        #submitRecipeButton:disabled {
+            opacity: 0.65;
+            cursor: wait;
         }
 
         /* Desktop bookmark navigation */
@@ -220,25 +253,22 @@
             background: #eee6d7;
         }
 
-        .mobile-bookmark-link:focus-visible,
-        .bookmark-nav-link:focus-visible {
+        .bookmark-nav-link:focus-visible,
+        .mobile-bookmark-link:focus-visible {
             outline: 2px solid #a77b08;
             outline-offset: 2px;
         }
 
-        /* Tablet and mobile navbar */
         @media (max-width: 991.98px) {
             .mobile-nav-controls {
                 display: flex;
             }
 
-            /* Hide duplicate bookmark in mobile menu */
             .navbar-collapse .bookmark-nav-link {
                 display: none;
             }
         }
 
-        /* Mobile improvements */
         @media (max-width: 767px) {
             .submission-form-wrapper {
                 width: 100%;
@@ -276,7 +306,6 @@
 </head>
 
 <body>
-
     <!-- HEADER -->
     <header>
         <nav class="navbar navbar-expand-lg">
@@ -290,29 +319,24 @@
                     </span>
                 </a>
 
-                <!-- Mobile bookmark and hamburger -->
+                <!-- Mobile navigation -->
                 <div class="mobile-nav-controls">
-
                     <a
                         href="{% url 'recipe_bookmarks' %}"
                         class="mobile-bookmark-link"
                         aria-label="My Bookmarks"
                         title="My Bookmarks">
 
-                        <svg
-                            viewBox="0 0 24 24"
-                            width="23"
-                            height="23"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true">
-
+                        <svg viewBox="0 0 24 24"
+                             width="23" height="23"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
                             <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
                         </svg>
-
                     </a>
 
                     <button
@@ -323,15 +347,32 @@
                         aria-controls="mainNavigation"
                         aria-expanded="false"
                         aria-label="Toggle navigation">
-
                         <span class="navbar-toggler-icon"></span>
                     </button>
-
                 </div>
 
-                <!-- Desktop and collapsible mobile navigation -->
                 <div class="collapse navbar-collapse" id="mainNavigation">
                     <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                        <!-- Bookmark to the left of Home -->
+                        <li class="nav-item">
+                            <a
+                                class="nav-link bookmark-nav-link"
+                                href="{% url 'recipe_bookmarks' %}"
+                                aria-label="My Bookmarks"
+                                title="My Bookmarks">
+                                <svg viewBox="0 0 24 24"
+                                     width="21" height="21"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.8"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round"
+                                     aria-hidden="true">
+                                    <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                                </svg>
+                            </a>
+                        </li>
 
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'home' %}">
@@ -345,115 +386,97 @@
                             </a>
                         </li>
 
-                        <!-- Desktop bookmark icon -->
+                        {% if request.user.is_staff %}
                         <li class="nav-item">
-                            <a
-                                class="nav-link bookmark-nav-link"
-                                href="{% url 'recipe_bookmarks' %}"
-                                aria-label="My Bookmarks"
-                                title="My Bookmarks">
-
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    width="21"
-                                    height="21"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="1.8"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    aria-hidden="true">
-
-                                    <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
-                                </svg>
-
+                            <a class="nav-link"
+                               href="{% url 'ingredient_analytics' %}">
+                                Analytics
                             </a>
                         </li>
+                        {% endif %}
+
 
                         <li class="nav-item">
-                            <a
-                                class="nav-link nav-link-button"
-                                href="{% url 'recipe_submit' %}">
+                            <a class="nav-link nav-link-button"
+                               href="{% url 'recipe_submit' %}">
                                 + Share a Recipe
                             </a>
                         </li>
-
                     </ul>
                 </div>
-
             </div>
         </nav>
     </header>
 
-
-    <!-- MAIN CONTENT -->
     <main>
-
         <!-- HERO -->
         <section class="submission-hero">
             <div class="container">
-
-                <p class="hero-eyebrow">
-                    HOBBYIST COMMUNITY
-                </p>
-
+                <p class="hero-eyebrow">HOBBYIST COMMUNITY</p>
                 <h1>Share Your Recipe</h1>
-
                 <p>
                     Have a homemade recipe you love?
                     Share it with the Hobbyist community.
                 </p>
-
             </div>
         </section>
 
-
-        <!-- SUBMISSION SECTION -->
         <section class="submission-section">
             <div class="container">
-
                 <div class="submission-layout">
 
                     <!-- INTRODUCTION -->
                     <div class="submission-intro">
-
-                        <p class="section-eyebrow">
-                            YOUR RECIPE
-                        </p>
-
+                        <p class="section-eyebrow">YOUR RECIPE</p>
                         <h2>Tell us how you make it.</h2>
-
                         <p>
                             Fill in the details below to share
                             your favorite homemade recipe
                             with other food lovers.
                         </p>
-
                     </div>
-
 
                     <!-- FORM -->
                     <div class="submission-form-wrapper">
 
                         <div class="form-header">
-
                             <p class="section-eyebrow">
                                 RECIPE DETAILS
                             </p>
-
                             <h2>Submit your recipe</h2>
-
                             <p>
                                 Please provide as much detail as
                                 possible so other Hobbyist readers
                                 can recreate your recipe.
                             </p>
-
                         </div>
 
-                        {% if error %}
-                            <div class="alert alert-danger" role="alert">
-                                {{ error }}
+                        <!-- Specific Django validation errors -->
+                        {% if form.errors %}
+                            <div class="form-error-summary"
+                                 role="alert"
+                                 id="submissionErrors">
+
+                                <strong>
+                                    Please correct the following:
+                                </strong>
+
+                                <ul>
+                                    {% for field in form %}
+                                        {% for error in field.errors %}
+                                            <li>
+                                                <a href="#{{ field.id_for_label }}">
+                                                    {{ field.label }}:
+                                                    {{ error }}
+                                                </a>
+                                            </li>
+                                        {% endfor %}
+                                    {% endfor %}
+
+                                    {% for error in form.non_field_errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                </ul>
                             </div>
                         {% endif %}
 
@@ -465,13 +488,9 @@
 
                             {% csrf_token %}
 
-
                             <!-- RECIPE NAME -->
                             <div class="form-group">
-
-                                <label for="recipe-title">
-                                    Recipe Name
-                                </label>
+                                <label for="recipe-title">Recipe Name</label>
 
                                 <input
                                     type="text"
@@ -479,14 +498,17 @@
                                     name="title"
                                     placeholder="e.g. Homemade Pasta"
                                     maxlength="150"
+                                    value="{{ form.title.value|default_if_none:'' }}"
+                                    class="{% if form.title.errors %}field-invalid{% endif %}"
                                     required>
 
+                                {% for error in form.title.errors %}
+                                    <span class="field-error">{{ error }}</span>
+                                {% endfor %}
                             </div>
 
-
-                            <!-- CATEGORY - CUSTOM DROPDOWN -->
+                            <!-- CATEGORY -->
                             <div class="form-group">
-
                                 <label id="category-label">
                                     Category
                                 </label>
@@ -494,61 +516,54 @@
                                 <input
                                     type="hidden"
                                     name="category"
-                                    id="categoryValue">
+                                    id="categoryValue"
+                                    value="{{ form.category.value|default_if_none:'' }}">
 
                                 <details
-                                    class="custom-dropdown"
+                                    class="custom-dropdown {% if form.category.errors %}error{% endif %}"
                                     id="categoryDropdown">
 
                                     <summary
                                         class="custom-dropdown-button"
                                         aria-labelledby="category-label categoryText">
 
-                                        <span
-                                            class="custom-dropdown-label"
-                                            id="categoryText">
+                                        <span class="custom-dropdown-label"
+                                              id="categoryText">
                                             Select a category
                                         </span>
 
-                                        <span
-                                            class="custom-dropdown-arrow"
-                                            aria-hidden="true">
-                                            ▼
-                                        </span>
-
+                                        <span class="custom-dropdown-arrow"
+                                              aria-hidden="true">▼</span>
                                     </summary>
 
                                     <div class="custom-dropdown-menu">
-
                                         {% for category in categories %}
-
                                             <button
                                                 type="button"
                                                 class="custom-dropdown-option"
                                                 data-value="{{ category.category_id }}">
                                                 {{ category.name }}
                                             </button>
-
                                         {% endfor %}
-
                                     </div>
-
                                 </details>
 
-                                <p
-                                    class="dropdown-error"
-                                    id="categoryError">
+                                <p class="dropdown-error"
+                                   id="categoryError">
                                     Please select a category.
                                 </p>
 
+                                {% for error in form.category.errors %}
+                                    <span class="field-error">
+                                        {{ error }}
+                                    </span>
+                                {% endfor %}
                             </div>
 
-
-                            <!-- PREP AND COOK TIME -->
+                            <!-- PREP AND COOK TIMES -->
                             <div class="form-row">
 
                                 <div class="form-group">
-
                                     <label for="prep-time">
                                         Prep Time
                                     </label>
@@ -559,12 +574,18 @@
                                         name="prep_time"
                                         placeholder="Minutes"
                                         min="1"
+                                        value="{{ form.prep_time.value|default_if_none:'' }}"
+                                        class="{% if form.prep_time.errors %}field-invalid{% endif %}"
                                         required>
 
+                                    {% for error in form.prep_time.errors %}
+                                        <span class="field-error">
+                                            {{ error }}
+                                        </span>
+                                    {% endfor %}
                                 </div>
 
                                 <div class="form-group">
-
                                     <label for="cook-time">
                                         Cook Time
                                     </label>
@@ -575,18 +596,22 @@
                                         name="cook_time"
                                         placeholder="Minutes"
                                         min="1"
+                                        value="{{ form.cook_time.value|default_if_none:'' }}"
+                                        class="{% if form.cook_time.errors %}field-invalid{% endif %}"
                                         required>
 
+                                    {% for error in form.cook_time.errors %}
+                                        <span class="field-error">
+                                            {{ error }}
+                                        </span>
+                                    {% endfor %}
                                 </div>
 
                             </div>
 
-
                             <!-- AUTOMATIC DIFFICULTY -->
                             <div class="form-group">
-
                                 <div class="difficulty-notice">
-
                                     <strong>
                                         Automatic Difficulty Rating
                                     </strong>
@@ -598,15 +623,11 @@
                                         Medium (16–30 min), or
                                         Hard (31+ min).
                                     </p>
-
                                 </div>
-
                             </div>
 
-
-                            <!-- CHEF NAME -->
+                            <!-- AUTHOR -->
                             <div class="form-group">
-
                                 <label for="author-name">
                                     Your Name
                                 </label>
@@ -617,14 +638,19 @@
                                     name="author_name"
                                     placeholder="e.g. Your Name"
                                     maxlength="100"
+                                    value="{{ form.author_name.value|default_if_none:'' }}"
+                                    class="{% if form.author_name.errors %}field-invalid{% endif %}"
                                     required>
 
+                                {% for error in form.author_name.errors %}
+                                    <span class="field-error">
+                                        {{ error }}
+                                    </span>
+                                {% endfor %}
                             </div>
-
 
                             <!-- SERVINGS -->
                             <div class="form-group">
-
                                 <label for="servings">
                                     Servings
                                 </label>
@@ -635,14 +661,19 @@
                                     name="servings"
                                     placeholder="e.g. 4"
                                     min="1"
+                                    value="{{ form.servings.value|default_if_none:'' }}"
+                                    class="{% if form.servings.errors %}field-invalid{% endif %}"
                                     required>
 
+                                {% for error in form.servings.errors %}
+                                    <span class="field-error">
+                                        {{ error }}
+                                    </span>
+                                {% endfor %}
                             </div>
 
-
-                            <!-- CUISINE - CUSTOM DROPDOWN -->
+                            <!-- CUISINE -->
                             <div class="form-group">
-
                                 <label id="cuisine-label">
                                     Cuisine
                                 </label>
@@ -650,83 +681,74 @@
                                 <input
                                     type="hidden"
                                     name="cuisine"
-                                    id="cuisineValue">
+                                    id="cuisineValue"
+                                    value="{{ form.cuisine.value|default_if_none:'' }}">
 
                                 <details
-                                    class="custom-dropdown"
+                                    class="custom-dropdown {% if form.cuisine.errors %}error{% endif %}"
                                     id="cuisineDropdown">
 
                                     <summary
                                         class="custom-dropdown-button"
                                         aria-labelledby="cuisine-label cuisineText">
 
-                                        <span
-                                            class="custom-dropdown-label"
-                                            id="cuisineText">
+                                        <span class="custom-dropdown-label"
+                                              id="cuisineText">
                                             Select cuisine
                                         </span>
 
-                                        <span
-                                            class="custom-dropdown-arrow"
-                                            aria-hidden="true">
-                                            ▼
-                                        </span>
-
+                                        <span class="custom-dropdown-arrow"
+                                              aria-hidden="true">▼</span>
                                     </summary>
 
                                     <div class="custom-dropdown-menu">
 
-                                        <button
-                                            type="button"
-                                            class="custom-dropdown-option"
-                                            data-value="american">
+                                        <button type="button"
+                                                class="custom-dropdown-option"
+                                                data-value="american">
                                             American
                                         </button>
 
-                                        <button
-                                            type="button"
-                                            class="custom-dropdown-option"
-                                            data-value="italian">
+                                        <button type="button"
+                                                class="custom-dropdown-option"
+                                                data-value="italian">
                                             Italian
                                         </button>
 
-                                        <button
-                                            type="button"
-                                            class="custom-dropdown-option"
-                                            data-value="asian">
+                                        <button type="button"
+                                                class="custom-dropdown-option"
+                                                data-value="asian">
                                             Asian
                                         </button>
 
-                                        <button
-                                            type="button"
-                                            class="custom-dropdown-option"
-                                            data-value="middle-eastern">
+                                        <button type="button"
+                                                class="custom-dropdown-option"
+                                                data-value="middle-eastern">
                                             Middle Eastern
                                         </button>
 
-                                        <button
-                                            type="button"
-                                            class="custom-dropdown-option"
-                                            data-value="other">
+                                        <button type="button"
+                                                class="custom-dropdown-option"
+                                                data-value="other">
                                             Other
                                         </button>
-
                                     </div>
-
                                 </details>
 
-                                <p
-                                    class="dropdown-error"
-                                    id="cuisineError">
+                                <p class="dropdown-error"
+                                   id="cuisineError">
                                     Please select a cuisine.
                                 </p>
 
+                                {% for error in form.cuisine.errors %}
+                                    <span class="field-error">
+                                        {{ error }}
+                                    </span>
+                                {% endfor %}
                             </div>
-
 
                             <!-- DESCRIPTION -->
                             <div class="form-group">
-
                                 <label for="description">
                                     Recipe Description
                                 </label>
@@ -737,14 +759,18 @@
                                     rows="4"
                                     maxlength="500"
                                     placeholder="Tell us about your recipe..."
-                                    required></textarea>
+                                    class="{% if form.description.errors %}field-invalid{% endif %}"
+                                    required>{{ form.description.value|default_if_none:'' }}</textarea>
 
+                                {% for error in form.description.errors %}
+                                    <span class="field-error">
+                                        {{ error }}
+                                    </span>
+                                {% endfor %}
                             </div>
-
 
                             <!-- INGREDIENTS -->
                             <div class="form-group">
-
                                 <label for="ingredients">
                                     Ingredients
                                 </label>
@@ -754,19 +780,23 @@
                                     name="ingredients"
                                     rows="7"
                                     placeholder="1 | cup | Flour&#10;2 | tablespoons | Sugar&#10;1 | cup | Milk"
-                                    required></textarea>
+                                    class="{% if form.ingredients.errors %}field-invalid{% endif %}"
+                                    required>{{ form.ingredients.value|default_if_none:'' }}</textarea>
 
                                 <small>
                                     Enter one ingredient per line using:
                                     Quantity | Unit | Ingredient Name
                                 </small>
 
+                                {% for error in form.ingredients.errors %}
+                                    <span class="field-error">
+                                        {{ error }}
+                                    </span>
+                                {% endfor %}
                             </div>
-
 
                             <!-- INSTRUCTIONS -->
                             <div class="form-group">
-
                                 <label for="instructions">
                                     Instructions
                                 </label>
@@ -776,14 +806,18 @@
                                     name="instructions"
                                     rows="8"
                                     placeholder="Enter each cooking step on a new line..."
-                                    required></textarea>
+                                    class="{% if form.instructions.errors %}field-invalid{% endif %}"
+                                    required>{{ form.instructions.value|default_if_none:'' }}</textarea>
 
+                                {% for error in form.instructions.errors %}
+                                    <span class="field-error">
+                                        {{ error }}
+                                    </span>
+                                {% endfor %}
                             </div>
-
 
                             <!-- RECIPE IMAGE -->
                             <div class="form-group">
-
                                 <label for="recipe-image">
                                     Recipe Image
                                 </label>
@@ -805,62 +839,50 @@
                                     <small id="image-help">
                                         JPG or PNG recommended
                                     </small>
-
                                 </div>
 
+                                {% for error in form.recipe_image.errors %}
+                                    <span class="field-error">
+                                        {{ error }}
+                                    </span>
+                                {% endfor %}
                             </div>
-
 
                             <!-- SUBMIT -->
                             <button
                                 type="submit"
+                                id="submitRecipeButton"
                                 class="btn btn-primary-custom">
                                 Submit Recipe
                             </button>
 
                         </form>
-
                     </div>
-
                 </div>
-
             </div>
         </section>
-
     </main>
-
 
     <!-- FOOTER -->
     <footer class="site-footer">
         <div class="container">
 
             <div class="footer-content">
-
                 <div>
                     <h3>HOBBYIST</h3>
                     <p>Good food, made at home.</p>
                 </div>
 
                 <div class="footer-links">
-
-                    <a href="{% url 'home' %}">
-                        Home
-                    </a>
-
-                    <a href="{% url 'recipe_feed' %}">
-                        Recipes
-                    </a>
-
+                    <a href="{% url 'home' %}">Home</a>
+                    <a href="{% url 'recipe_feed' %}">Recipes</a>
                     <a href="{% url 'recipe_bookmarks' %}">
                         My Bookmarks
                     </a>
-
                     <a href="{% url 'recipe_submit' %}">
                         Share a Recipe
                     </a>
-
                 </div>
-
             </div>
 
             <div class="footer-bottom">
@@ -869,23 +891,22 @@
                     All rights reserved.
                 </p>
             </div>
-
         </div>
     </footer>
 
-
-    <!-- BOOTSTRAP JAVASCRIPT -->
     <script
         src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
     </script>
 
-
-    <!-- CUSTOM DROPDOWN JAVASCRIPT -->
     <script>
         document.addEventListener("DOMContentLoaded", function () {
 
             const form = document.getElementById(
                 "recipeSubmitForm"
+            );
+
+            const submitButton = document.getElementById(
+                "submitRecipeButton"
             );
 
             const dropdownConfigs = [
@@ -903,56 +924,58 @@
                 }
             ];
 
-            // Set up category and cuisine dropdowns
+            // Set up custom dropdowns
             dropdownConfigs.forEach(function (config) {
 
                 const options = config.dropdown.querySelectorAll(
                     ".custom-dropdown-option"
                 );
 
-                options.forEach(function (option) {
+                function showSelectedOption() {
+                    const selectedValue = config.input.value;
 
+                    options.forEach(function (option) {
+                        const selected =
+                            option.dataset.value === selectedValue;
+
+                        option.classList.toggle(
+                            "active",
+                            selected
+                        );
+
+                        option.setAttribute(
+                            "aria-pressed",
+                            selected ? "true" : "false"
+                        );
+
+                        if (selected) {
+                            config.label.textContent =
+                                option.textContent.trim();
+                        }
+                    });
+                }
+
+                // Restore existing selection after validation failure
+                showSelectedOption();
+
+                options.forEach(function (option) {
                     option.addEventListener("click", function () {
 
-                        // Save the actual form value
                         config.input.value = option.dataset.value;
+                        showSelectedOption();
 
-                        // Show selected option
-                        config.label.textContent =
-                            option.textContent.trim();
-
-                        // Highlight selected option
-                        options.forEach(function (item) {
-
-                            const selected = item === option;
-
-                            item.classList.toggle(
-                                "active",
-                                selected
-                            );
-
-                            item.setAttribute(
-                                "aria-pressed",
-                                selected ? "true" : "false"
-                            );
-                        });
-
-                        // Remove validation message
                         config.dropdown.classList.remove("error");
                         config.error.classList.remove("visible");
 
-                        // Close menu
                         config.dropdown.open = false;
                     });
                 });
 
-                // Close menu with Escape
                 config.dropdown.addEventListener(
                     "keydown",
                     function (event) {
 
                         if (event.key === "Escape") {
-
                             config.dropdown.open = false;
 
                             config.dropdown.querySelector(
@@ -963,19 +986,24 @@
                 );
             });
 
-            // Close menus when clicking elsewhere
+            // Close dropdowns when clicking outside
             document.addEventListener("click", function (event) {
-
                 dropdownConfigs.forEach(function (config) {
-
                     if (!config.dropdown.contains(event.target)) {
                         config.dropdown.open = false;
                     }
                 });
             });
 
-            // Validate dropdowns before submitting to Django
+            // Prevent multiple form submissions
+            let isSubmitting = false;
+
             form.addEventListener("submit", function (event) {
+
+                if (isSubmitting) {
+                    event.preventDefault();
+                    return;
+                }
 
                 let firstInvalid = null;
 
@@ -999,7 +1027,6 @@
                 });
 
                 if (firstInvalid) {
-
                     event.preventDefault();
 
                     firstInvalid.dropdown.scrollIntoView({
@@ -1012,11 +1039,26 @@
                     ).focus();
 
                     firstInvalid.dropdown.open = true;
+                    return;
                 }
+
+                // HTML required fields are checked by the browser.
+                // Disable the button only for a valid submission.
+                if (form.checkValidity()) {
+                    isSubmitting = true;
+                    submitButton.disabled = true;
+                    submitButton.textContent = "Submitting...";
+                }
+            });
+
+            // Reset button if browser returns to this page
+            window.addEventListener("pageshow", function () {
+                isSubmitting = false;
+                submitButton.disabled = false;
+                submitButton.textContent = "Submit Recipe";
             });
 
         });
     </script>
-
 </body>
 </html>
