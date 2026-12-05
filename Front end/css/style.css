@@ -1478,3 +1478,65 @@ select,
 textarea {
     font: inherit;
 }
+
+
+
+/* =========================================
+   STICKY NAVIGATION - ALL PAGES
+   ========================================= */
+
+/* Keep navigation visible while scrolling */
+header {
+    position: sticky;
+    top: 0;
+    z-index: 1050;
+    background-color: #f7f2e8;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* Keep original beige navigation color */
+header .navbar {
+    position: relative;
+    z-index: 1050;
+    background-color: #f7f2e8;
+}
+
+/* =========================================
+   BOOKMARK ICON FIRST ON DESKTOP
+   ========================================= */
+
+@media (min-width: 992px) {
+
+    /* Move bookmark icon to the left of Home */
+    .navbar-nav > .nav-item:has(> .bookmark-nav-link) {
+        order: -1;
+    }
+
+}
+
+/* =========================================
+   MOBILE NAVIGATION
+   ========================================= */
+
+@media (max-width: 991.98px) {
+
+    /* Logo on left, bookmark and hamburger on right */
+    .mobile-nav-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: auto;
+    }
+
+    /* Hide duplicate bookmark inside hamburger menu */
+    .navbar-collapse .bookmark-nav-link {
+        display: none;
+    }
+
+    /* Keep mobile navbar beige */
+    header,
+    header .navbar {
+        background-color: #f7f2e8;
+    }
+
+}

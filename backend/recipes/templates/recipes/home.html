@@ -92,6 +92,69 @@
             font-size: 12px;
         }
 
+        /* Desktop bookmark navigation icon */
+        .bookmark-nav-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px !important;
+            border-radius: 7px;
+        }
+
+        .bookmark-nav-link svg {
+            width: 21px;
+            height: 21px;
+            stroke: currentColor;
+            fill: none;
+        }
+
+        .bookmark-nav-link:hover,
+        .bookmark-nav-link:focus-visible {
+            background: #eee6d7;
+            color: #a77b08;
+        }
+
+        .bookmark-nav-link:focus-visible {
+            outline: 2px solid #a77b08;
+            outline-offset: 2px;
+        }
+
+        /* Mobile bookmark beside hamburger menu */
+        .mobile-nav-controls {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        .mobile-bookmark-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            color: #222;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .mobile-bookmark-link svg {
+            width: 23px;
+            height: 23px;
+            stroke: currentColor;
+            fill: none;
+        }
+
+        .mobile-bookmark-link:hover {
+            color: #a77b08;
+            background: #eee6d7;
+        }
+
+        .mobile-bookmark-link:focus-visible {
+            outline: 2px solid #a77b08;
+            outline-offset: 2px;
+        }
+
         /* Category cards */
         .categories-grid .category-card {
             transition: transform 0.2s ease,
@@ -139,8 +202,18 @@
             opacity: 0.7;
         }
 
-        /* Tablet */
-        @media (max-width: 991px) {
+        /* Tablet and mobile navigation */
+        @media (max-width: 991.98px) {
+
+            .mobile-nav-controls {
+                display: flex;
+            }
+
+            /* Hide duplicate bookmark inside mobile dropdown */
+            .navbar-collapse .bookmark-nav-link {
+                display: none;
+            }
+
             .home-hero-layout {
                 gap: 30px;
                 padding: 45px 0 70px;
@@ -157,6 +230,7 @@
 
         /* Mobile */
         @media (max-width: 767px) {
+
             .home-hero-layout {
                 grid-template-columns: 1fr;
                 gap: 35px;
@@ -199,6 +273,7 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
+
             .categories-grid .category-card,
             .recipes-preview-section .recipe-card,
             .recipes-preview-section .recipe-card-image img {
@@ -224,39 +299,96 @@
                     </span>
                 </a>
 
-                <!-- Mobile Menu -->
-                <button
-                    class="navbar-toggler"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#mainNavigation"
-                    aria-controls="mainNavigation"
-                    aria-expanded="false"
-                    aria-label="Toggle navigation">
+                <!-- Mobile Bookmark and Hamburger -->
+                <div class="mobile-nav-controls">
 
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+                    <!-- Bookmark icon -->
+                    <a
+                        href="{% url 'recipe_bookmarks' %}"
+                        class="mobile-bookmark-link"
+                        aria-label="My Bookmarks"
+                        title="My Bookmarks">
 
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="23"
+                            height="23"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+
+                            <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                        </svg>
+
+                    </a>
+
+                    <!-- Hamburger menu -->
+                    <button
+                        class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNavigation"
+                        aria-controls="mainNavigation"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+
+                </div>
+
+                <!-- Desktop and collapsible mobile navigation -->
                 <div class="collapse navbar-collapse" id="mainNavigation">
                     <ul class="navbar-nav ms-auto align-items-lg-center">
 
                         <li class="nav-item">
-                            <a class="nav-link active"
-                               href="{% url 'home' %}">
+                            <a
+                                class="nav-link active"
+                                href="{% url 'home' %}">
                                 Home
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link"
-                               href="{% url 'recipe_feed' %}">
+                            <a
+                                class="nav-link"
+                                href="{% url 'recipe_feed' %}">
                                 Recipes
                             </a>
                         </li>
 
+                        <!-- Desktop bookmark icon -->
                         <li class="nav-item">
-                            <a class="nav-link nav-link-button"
-                               href="{% url 'recipe_submit' %}">
+                            <a
+                                class="nav-link bookmark-nav-link"
+                                href="{% url 'recipe_bookmarks' %}"
+                                aria-label="My Bookmarks"
+                                title="My Bookmarks">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    width="21"
+                                    height="21"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true">
+
+                                    <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                                </svg>
+
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a
+                                class="nav-link nav-link-button"
+                                href="{% url 'recipe_submit' %}">
                                 + Share a Recipe
                             </a>
                         </li>
@@ -267,7 +399,6 @@
             </div>
         </nav>
     </header>
-
 
     <!-- MAIN CONTENT -->
     <main>
@@ -313,7 +444,6 @@
 
                     </div>
 
-
                     <!-- Hero Photograph -->
                     <div class="home-hero-visual">
 
@@ -336,7 +466,6 @@
             </div>
         </section>
 
-
         <!-- RECIPE OF THE DAY -->
         <section class="featured-recipe-section">
             <div class="container">
@@ -350,7 +479,6 @@
                     <h2>Recipe of the Day</h2>
 
                 </div>
-
 
                 <div class="featured-recipe-card">
 
@@ -396,7 +524,6 @@
             </div>
         </section>
 
-
         <!-- POPULAR CATEGORIES -->
         <section class="categories-section">
             <div class="container">
@@ -411,12 +538,12 @@
 
                 </div>
 
-
                 <div class="categories-grid">
 
                     <!-- Pasta -->
-                    <a href="{% url 'recipe_feed' %}?category=3"
-                       class="category-card">
+                    <a
+                        href="{% url 'recipe_feed' %}?category=3"
+                        class="category-card">
 
                         <div class="category-icon"></div>
 
@@ -428,10 +555,10 @@
 
                     </a>
 
-
                     <!-- Pizza -->
-                    <a href="{% url 'recipe_feed' %}?category=4"
-                       class="category-card">
+                    <a
+                        href="{% url 'recipe_feed' %}?category=4"
+                        class="category-card">
 
                         <div class="category-icon"></div>
 
@@ -443,10 +570,10 @@
 
                     </a>
 
-
                     <!-- Rice -->
-                    <a href="{% url 'recipe_feed' %}?category=5"
-                       class="category-card">
+                    <a
+                        href="{% url 'recipe_feed' %}?category=5"
+                        class="category-card">
 
                         <div class="category-icon"></div>
 
@@ -458,10 +585,10 @@
 
                     </a>
 
-
                     <!-- Breakfast -->
-                    <a href="{% url 'recipe_feed' %}?category=1"
-                       class="category-card">
+                    <a
+                        href="{% url 'recipe_feed' %}?category=1"
+                        class="category-card">
 
                         <div class="category-icon"></div>
 
@@ -478,7 +605,6 @@
             </div>
         </section>
 
-
         <!-- FEATURED RECIPES -->
         <section class="recipes-preview-section">
             <div class="container">
@@ -492,7 +618,6 @@
                     <h2>Featured Recipes</h2>
 
                 </div>
-
 
                 <div class="recipe-cards-grid">
 
@@ -536,7 +661,6 @@
 
                     </article>
 
-
                     <!-- Homemade Pizza -->
                     <article class="recipe-card">
 
@@ -576,7 +700,6 @@
                         </div>
 
                     </article>
-
 
                     <!-- Fried Rice -->
                     <article class="recipe-card">
@@ -620,7 +743,6 @@
 
                 </div>
 
-
                 <!-- View All Recipes -->
                 <div class="recipes-preview-action">
 
@@ -636,7 +758,6 @@
         </section>
 
     </main>
-
 
     <!-- FOOTER -->
     <footer class="site-footer">
@@ -676,7 +797,6 @@
 
         </div>
     </footer>
-
 
     <!-- Bootstrap JavaScript -->
     <script

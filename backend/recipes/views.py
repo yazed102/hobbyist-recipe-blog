@@ -7,6 +7,8 @@ from django.db.models import Q, Count, Case, When, Value, CharField
 from django.contrib.auth.hashers import make_password
 from django.core.files.storage import default_storage
 from django.contrib.admin.views.decorators import staff_member_required
+from django.views.decorators.http import require_POST
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from .models import (
     Recipes,
@@ -83,6 +85,25 @@ def parse_ingredients(text):
     return ingredients
 
 
+# Feature C - Get saved bookmark IDs from Django sessions
+def get_bookmark_ids(request):
+
+    saved_ids = request.session.get('bookmarked_recipe_ids', [])
+
+    if not isinstance(saved_ids, list):
+        return []
+
+    # Only keep valid integer recipe IDs
+    valid_ids = []
+
+    for recipe_id in saved_ids:
+        if type(recipe_id) is int and recipe_id > 0:
+            if recipe_id not in valid_ids:
+                valid_ids.append(recipe_id)
+
+    return valid_ids
+
+
 # Recipe Catalog - Search, Filters and Difficulty
 def recipe_feed(request):
 
@@ -137,7 +158,8 @@ def recipe_feed(request):
         'categories': categories,
         'search_query': search_query,
         'selected_category': selected_category,
-        'selected_max_time': selected_max_time
+        'selected_max_time': selected_max_time,
+        'bookmarked_recipe_ids': get_bookmark_ids(request)
     })
 
 
@@ -214,7 +236,8 @@ def recipe_detail(request, recipe_id):
         'ingredients': ingredients,
         'instructions': instructions,
         'image_url': image_url,
-        'difficulty': difficulty
+        'difficulty': difficulty,
+        'is_bookmarked': recipe.recipe_id in get_bookmark_ids(request)
     })
 
 
@@ -250,6 +273,61 @@ def ingredient_analytics(request):
         'total_uses': total_uses,
         'max_count': max_count
     })
+
+
+# Feature C - Show all bookmarked recipes
+def recipe_bookmarks(request):
+
+    saved_ids = get_bookmark_ids(request)
+
+    recipes = (
+        Recipes.objects
+        .filter(recipe_id__in=saved_ids)
+        .annotate(
+            calculated_difficulty=Case(
+                When(preptime__lte=15, then=Value("Easy")),
+                When(preptime__lte=30, then=Value("Medium")),
+                default=Value("Hard"),
+                output_field=CharField()
+            )
+        )
+        .order_by('recipe_id')
+    )
+
+    return render(request, 'recipes/bookmarks.html', {
+        'recipes': recipes,
+        'bookmarked_recipe_ids': saved_ids
+    })
+
+
+# Feature C - Save or remove a recipe from bookmarks
+@require_POST
+def toggle_bookmark(request, recipe_id):
+
+    # Make sure this recipe actually exists
+    get_object_or_404(Recipes, recipe_id=recipe_id)
+
+    saved_ids = get_bookmark_ids(request)
+
+    if recipe_id in saved_ids:
+        saved_ids.remove(recipe_id)
+    else:
+        saved_ids.append(recipe_id)
+
+    # Save the updated list in the browser's Django session
+    request.session['bookmarked_recipe_ids'] = saved_ids
+
+    # Return to the page the visitor came from
+    next_page = request.POST.get('next', '')
+
+    if next_page and url_has_allowed_host_and_scheme(
+        url=next_page,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure()
+    ):
+        return redirect(next_page)
+
+    return redirect('recipe_bookmarks')
 
 
 # Submit a new recipe

@@ -167,6 +167,77 @@
             display: block;
         }
 
+        /* Desktop bookmark navigation */
+        .bookmark-nav-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px !important;
+            border-radius: 7px;
+        }
+
+        .bookmark-nav-link svg {
+            width: 21px;
+            height: 21px;
+            fill: none;
+            stroke: currentColor;
+        }
+
+        .bookmark-nav-link:hover,
+        .bookmark-nav-link:focus-visible {
+            background: #eee6d7;
+            color: #a77b08;
+        }
+
+        /* Mobile bookmark beside hamburger */
+        .mobile-nav-controls {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        .mobile-bookmark-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            color: #222;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .mobile-bookmark-link svg {
+            width: 23px;
+            height: 23px;
+            fill: none;
+            stroke: currentColor;
+        }
+
+        .mobile-bookmark-link:hover {
+            color: #a77b08;
+            background: #eee6d7;
+        }
+
+        .mobile-bookmark-link:focus-visible,
+        .bookmark-nav-link:focus-visible {
+            outline: 2px solid #a77b08;
+            outline-offset: 2px;
+        }
+
+        /* Tablet and mobile navbar */
+        @media (max-width: 991.98px) {
+            .mobile-nav-controls {
+                display: flex;
+            }
+
+            /* Hide duplicate bookmark in mobile menu */
+            .navbar-collapse .bookmark-nav-link {
+                display: none;
+            }
+        }
+
         /* Mobile improvements */
         @media (max-width: 767px) {
             .submission-form-wrapper {
@@ -219,17 +290,46 @@
                     </span>
                 </a>
 
-                <button
-                    class="navbar-toggler"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#mainNavigation"
-                    aria-controls="mainNavigation"
-                    aria-expanded="false"
-                    aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+                <!-- Mobile bookmark and hamburger -->
+                <div class="mobile-nav-controls">
 
+                    <a
+                        href="{% url 'recipe_bookmarks' %}"
+                        class="mobile-bookmark-link"
+                        aria-label="My Bookmarks"
+                        title="My Bookmarks">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="23"
+                            height="23"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+
+                            <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                        </svg>
+
+                    </a>
+
+                    <button
+                        class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNavigation"
+                        aria-controls="mainNavigation"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+
+                </div>
+
+                <!-- Desktop and collapsible mobile navigation -->
                 <div class="collapse navbar-collapse" id="mainNavigation">
                     <ul class="navbar-nav ms-auto align-items-lg-center">
 
@@ -242,6 +342,31 @@
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'recipe_feed' %}">
                                 Recipes
+                            </a>
+                        </li>
+
+                        <!-- Desktop bookmark icon -->
+                        <li class="nav-item">
+                            <a
+                                class="nav-link bookmark-nav-link"
+                                href="{% url 'recipe_bookmarks' %}"
+                                aria-label="My Bookmarks"
+                                title="My Bookmarks">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    width="21"
+                                    height="21"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true">
+
+                                    <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                                </svg>
+
                             </a>
                         </li>
 
@@ -366,7 +491,6 @@
                                     Category
                                 </label>
 
-                                <!-- Value submitted to Django -->
                                 <input
                                     type="hidden"
                                     name="category"
@@ -523,7 +647,6 @@
                                     Cuisine
                                 </label>
 
-                                <!-- Value submitted to Django -->
                                 <input
                                     type="hidden"
                                     name="cuisine"
@@ -728,6 +851,10 @@
                         Recipes
                     </a>
 
+                    <a href="{% url 'recipe_bookmarks' %}">
+                        My Bookmarks
+                    </a>
+
                     <a href="{% url 'recipe_submit' %}">
                         Share a Recipe
                     </a>
@@ -776,7 +903,6 @@
                 }
             ];
 
-
             // Set up category and cuisine dropdowns
             dropdownConfigs.forEach(function (config) {
 
@@ -820,7 +946,6 @@
                     });
                 });
 
-
                 // Close menu with Escape
                 config.dropdown.addEventListener(
                     "keydown",
@@ -838,7 +963,6 @@
                 );
             });
 
-
             // Close menus when clicking elsewhere
             document.addEventListener("click", function (event) {
 
@@ -849,7 +973,6 @@
                     }
                 });
             });
-
 
             // Validate dropdowns before submitting to Django
             form.addEventListener("submit", function (event) {

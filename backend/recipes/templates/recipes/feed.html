@@ -2,46 +2,95 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Recipes | Hobbyist Recipe Blog</title>
 
-    <!-- Bootstrap 5 -->
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet">
-
-    <!-- Original Hobbyist CSS -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 
     <style>
-        /* Recipe image placeholder */
         .recipe-image-placeholder {
             width: 100%;
             height: 100%;
             min-height: 220px;
-            background-color: #eae6df;
+            background: #eae6df;
             display: flex;
             align-items: center;
             justify-content: center;
             color: #777;
             font-size: 16px;
-            font-weight: 500;
             text-align: center;
         }
 
-        /* Category filters */
-        .recipe-filters a.filter-button {
-            text-decoration: none;
+        /* Desktop bookmark navigation */
+        .bookmark-nav-link {
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            padding: 8px 12px !important;
+            border-radius: 7px;
         }
 
-        /* Search form */
+        .bookmark-nav-link svg {
+            width: 21px;
+            height: 21px;
+            stroke: currentColor;
+            fill: none;
+        }
+
+        .bookmark-nav-link:hover,
+        .bookmark-nav-link:focus-visible {
+            background: #eee6d7;
+            color: #a77b08;
+        }
+
+        /* Mobile bookmark beside hamburger */
+        .mobile-nav-controls {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        .mobile-bookmark-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            color: #222;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .mobile-bookmark-link svg {
+            width: 23px;
+            height: 23px;
+            stroke: currentColor;
+            fill: none;
+        }
+
+        .mobile-bookmark-link:hover {
+            color: #a77b08;
+            background: #eee6d7;
+        }
+
+        .bookmark-nav-link:focus-visible,
+        .mobile-bookmark-link:focus-visible {
+            outline: 2px solid #a77b08;
+            outline-offset: 2px;
+        }
+
+        .recipe-filters a.filter-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
         .recipe-search-form {
             display: flex;
             align-items: stretch;
@@ -53,7 +102,6 @@
         .recipe-search-input {
             flex: 1 1 280px;
             min-width: 0;
-            box-sizing: border-box;
             padding: 14px 18px;
             border: 1px solid #ded8cc;
             border-radius: 8px;
@@ -67,13 +115,12 @@
             outline-offset: 1px;
         }
 
-        /* Custom preparation-time dropdown */
         .time-dropdown {
             position: relative;
             flex: 0 1 210px;
             width: 210px;
-            min-width: 0;
             max-width: 100%;
+            min-width: 0;
         }
 
         .time-dropdown-button {
@@ -82,7 +129,6 @@
             justify-content: space-between;
             gap: 12px;
             width: 100%;
-            height: 100%;
             min-height: 49px;
             padding: 12px 16px;
             border: 1px solid #ded8cc;
@@ -93,7 +139,6 @@
             text-align: left;
             cursor: pointer;
             list-style: none;
-            box-sizing: border-box;
         }
 
         .time-dropdown-button::-webkit-details-marker {
@@ -104,17 +149,11 @@
             content: "";
         }
 
-        .time-dropdown-button:focus-visible {
-            outline: 2px solid #c59d46;
-            outline-offset: 1px;
-        }
-
         .time-dropdown[open] .time-dropdown-button {
             border-color: #c59d46;
         }
 
         .time-dropdown-arrow {
-            flex-shrink: 0;
             font-size: 12px;
             transition: transform 0.2s ease;
         }
@@ -137,10 +176,10 @@
         }
 
         .time-dropdown-option {
-            display: block;
             width: 100%;
+            display: block;
             padding: 11px 12px;
-            border: none;
+            border: 0;
             border-radius: 6px;
             background: transparent;
             color: #222;
@@ -161,10 +200,9 @@
             color: #fff;
         }
 
-        /* Search button */
         .recipe-search-button {
             padding: 12px 25px;
-            border: none;
+            border: 0;
             border-radius: 8px;
             background: #222;
             color: #fff;
@@ -176,7 +214,6 @@
             background: #444;
         }
 
-        /* Clear button */
         .recipe-clear-button {
             display: inline-flex;
             align-items: center;
@@ -194,7 +231,6 @@
             color: #222;
         }
 
-        /* Loading effect */
         .recipe-catalog-grid {
             transition: opacity 0.2s ease;
         }
@@ -203,7 +239,6 @@
             opacity: 0.45;
         }
 
-        /* Empty results */
         .recipe-no-results {
             grid-column: 1 / -1;
             padding: 36px 20px;
@@ -216,16 +251,17 @@
             margin-bottom: 10px;
         }
 
-        /* Difficulty badges */
+        /* Keep difficulty badges compact */
         .difficulty-badge {
             display: inline-flex;
             align-items: center;
+            align-self: flex-start;
+            width: fit-content;
             padding: 5px 11px;
             margin: 12px 0;
             border-radius: 30px;
             font-size: 11px;
             font-weight: 700;
-            letter-spacing: 0.4px;
         }
 
         .difficulty-easy {
@@ -243,7 +279,17 @@
             color: #a0342b;
         }
 
-        /* Prep, Cook and Total Time */
+        .recipe-card {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .recipe-card-content {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
         .recipe-card-meta {
             display: flex;
             flex-wrap: wrap;
@@ -259,7 +305,72 @@
             margin-bottom: 18px;
         }
 
-        /* Mobile layout */
+        .recipe-card-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: auto;
+        }
+
+        .bookmark-form {
+            margin: 0;
+        }
+
+        .bookmark-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 9px 13px;
+            min-height: 40px;
+            border: 1px solid #c9c1b2;
+            border-radius: 7px;
+            background: #fff;
+            color: #252525;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .bookmark-button:hover {
+            background: #f1e9d9;
+        }
+
+        .bookmark-button.saved {
+            background: #252525;
+            border-color: #252525;
+            color: #fff;
+        }
+
+        .bookmark-button.saved:hover {
+            background: #444;
+        }
+
+        .bookmark-button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .bookmark-button:focus-visible {
+            outline: 2px solid #b48d36;
+            outline-offset: 3px;
+        }
+
+        /* Tablet and mobile navigation */
+        @media (max-width: 991.98px) {
+            .mobile-nav-controls {
+                display: flex;
+            }
+
+            /* Hide desktop bookmark from dropdown */
+            .navbar-collapse .bookmark-nav-link {
+                display: none;
+            }
+        }
+
         @media (max-width: 600px) {
             .recipe-search-form {
                 gap: 10px;
@@ -282,7 +393,6 @@
 
             .time-dropdown-menu {
                 width: 100%;
-                box-sizing: border-box;
             }
 
             .recipe-search-button,
@@ -313,18 +423,45 @@
                     </span>
                 </a>
 
-                <button
-                    class="navbar-toggler"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#mainNavigation"
-                    aria-controls="mainNavigation"
-                    aria-expanded="false"
-                    aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+                <!-- Mobile bookmark and hamburger controls -->
+                <div class="mobile-nav-controls">
 
-                <div class="collapse navbar-collapse" id="mainNavigation">
+                    <a
+                        href="{% url 'recipe_bookmarks' %}"
+                        class="mobile-bookmark-link"
+                        aria-label="My Bookmarks"
+                        title="My Bookmarks">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="23"
+                            height="23"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+                            <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                    </a>
+
+                    <button
+                        class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNavigation"
+                        aria-controls="mainNavigation"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+
+                </div>
+
+                <div class="collapse navbar-collapse"
+                     id="mainNavigation">
+
                     <ul class="navbar-nav ms-auto align-items-lg-center">
 
                         <li class="nav-item">
@@ -334,72 +471,77 @@
                         </li>
 
                         <li class="nav-item">
-                            <a
-                                class="nav-link active"
-                                href="{% url 'recipe_feed' %}">
+                            <a class="nav-link active"
+                               href="{% url 'recipe_feed' %}">
                                 Recipes
                             </a>
                         </li>
 
+                        <!-- Desktop bookmark icon -->
                         <li class="nav-item">
                             <a
-                                class="nav-link nav-link-button"
-                                href="{% url 'recipe_submit' %}">
+                                class="nav-link bookmark-nav-link"
+                                href="{% url 'recipe_bookmarks' %}"
+                                aria-label="My Bookmarks"
+                                title="My Bookmarks">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    width="21"
+                                    height="21"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                                </svg>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-button"
+                               href="{% url 'recipe_submit' %}">
                                 + Share a Recipe
                             </a>
                         </li>
 
                     </ul>
                 </div>
-
             </div>
         </nav>
     </header>
 
-    <!-- MAIN CONTENT -->
     <main>
-
-        <!-- Recipe Catalog Hero -->
+        <!-- RECIPE CATALOG HERO -->
         <section class="catalog-hero">
             <div class="container">
-
-                <p class="hero-eyebrow">
-                    HOBBYIST COLLECTION
-                </p>
-
+                <p class="hero-eyebrow">HOBBYIST COLLECTION</p>
                 <h1>Recipe Catalog</h1>
-
                 <p>
                     Explore homemade recipes, discover new favorites,
                     and find something delicious to cook today.
                 </p>
-
             </div>
         </section>
 
-        <!-- Recipe Catalog -->
         <section class="catalog-section">
             <div class="container">
 
                 <div class="catalog-header">
-
                     <div>
-                        <p class="section-eyebrow">
-                            ALL RECIPES
-                        </p>
-
+                        <p class="section-eyebrow">ALL RECIPES</p>
                         <h2>Browse Recipes</h2>
                     </div>
 
-                    <a
-                        href="{% url 'recipe_submit' %}"
-                        class="btn btn-primary-custom">
+                    <a href="{% url 'recipe_submit' %}"
+                       class="btn btn-primary-custom">
                         + Share a Recipe
                     </a>
-
                 </div>
 
-                <!-- Search and Preparation Time -->
+                <!-- Search and prep-time filtering -->
                 <form
                     id="recipeSearchForm"
                     method="GET"
@@ -407,14 +549,12 @@
                     class="recipe-search-form"
                     role="search">
 
-                    <!-- Selected category -->
                     <input
                         type="hidden"
                         id="selectedCategory"
                         name="category"
                         value="{{ selected_category|default_if_none:'' }}">
 
-                    <!-- Search input -->
                     <input
                         type="search"
                         id="recipeSearchInput"
@@ -424,171 +564,133 @@
                         aria-label="Search recipes"
                         value="{{ search_query }}">
 
-                    <!-- Preparation time -->
                     <input
                         type="hidden"
                         id="recipeTimeValue"
                         name="max_time"
                         value="{{ selected_max_time }}">
 
-                    <!-- Custom Dropdown -->
-                    <details
-                        class="time-dropdown"
-                        id="recipeTimeDropdown">
+                    <details class="time-dropdown"
+                             id="recipeTimeDropdown">
 
                         <summary class="time-dropdown-button">
-
                             <span id="recipeTimeLabel">
                                 Any Prep Time
                             </span>
-
-                            <span
-                                class="time-dropdown-arrow"
-                                aria-hidden="true">
-                                ▼
-                            </span>
-
+                            <span class="time-dropdown-arrow"
+                                  aria-hidden="true">▼</span>
                         </summary>
 
                         <div class="time-dropdown-menu">
 
-                            <button
-                                type="button"
-                                class="time-dropdown-option"
-                                data-time="">
+                            <button type="button"
+                                    class="time-dropdown-option"
+                                    data-time="">
                                 Any Prep Time
                             </button>
 
-                            <button
-                                type="button"
-                                class="time-dropdown-option"
-                                data-time="15">
+                            <button type="button"
+                                    class="time-dropdown-option"
+                                    data-time="15">
                                 15 minutes or less
                             </button>
 
-                            <button
-                                type="button"
-                                class="time-dropdown-option"
-                                data-time="30">
+                            <button type="button"
+                                    class="time-dropdown-option"
+                                    data-time="30">
                                 30 minutes or less
                             </button>
 
-                            <button
-                                type="button"
-                                class="time-dropdown-option"
-                                data-time="60">
+                            <button type="button"
+                                    class="time-dropdown-option"
+                                    data-time="60">
                                 60 minutes or less
                             </button>
 
                         </div>
-
                     </details>
 
-                    <!-- Search button -->
-                    <button
-                        type="submit"
-                        class="recipe-search-button">
+                    <button type="submit"
+                            class="recipe-search-button">
                         Search
                     </button>
 
-                    <!-- Clear filters -->
-                    <a
-                        href="{% url 'recipe_feed' %}"
-                        id="clearFilters"
-                        class="recipe-clear-button">
+                    <a href="{% url 'recipe_feed' %}"
+                       id="clearFilters"
+                       class="recipe-clear-button">
                         Clear
                     </a>
-
                 </form>
 
-                <!-- Category Filters -->
-                <div
-                    class="recipe-filters"
-                    id="categoryFilters">
+                <!-- Recipe category filters -->
+                <div class="recipe-filters" id="categoryFilters">
 
-                    <a
-                        href="{% url 'recipe_feed' %}"
-                        data-category=""
-                        class="filter-button {% if selected_category == None %}active{% endif %}">
+                    <a href="{% url 'recipe_feed' %}"
+                       data-category=""
+                       class="filter-button {% if selected_category == None %}active{% endif %}">
                         All
                     </a>
 
                     {% for category in categories %}
-
                         <a
                             href="{% url 'recipe_feed' %}?category={{ category.category_id }}"
                             data-category="{{ category.category_id }}"
                             class="filter-button {% if selected_category == category.category_id %}active{% endif %}">
                             {{ category.name }}
                         </a>
-
                     {% endfor %}
 
                 </div>
 
-                <!-- Recipe Cards -->
-                <div
-                    class="recipe-catalog-grid"
-                    id="recipeResults"
-                    aria-live="polite">
+                <!-- Recipe cards -->
+                <div class="recipe-catalog-grid"
+                     id="recipeResults"
+                     aria-live="polite">
 
                     {% for recipe in recipes %}
 
                         <article class="recipe-card">
 
-                            <!-- Recipe Image -->
                             <div class="recipe-card-image">
 
                                 {% if recipe.image_path %}
-
                                     <img
                                         src="{% get_media_prefix %}{{ recipe.image_path }}"
                                         alt="{{ recipe.title }}">
 
                                 {% elif recipe.imageurl %}
-
                                     <img
                                         src="{{ recipe.imageurl }}"
                                         alt="{{ recipe.title }}">
 
                                 {% elif recipe.recipe_id == 1 %}
-
                                     <img
                                         src="https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=800&q=80"
                                         alt="Pancakes">
 
                                 {% elif recipe.recipe_id == 2 %}
-
                                     <img
                                         src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80"
                                         alt="Homemade Pizza">
 
                                 {% elif recipe.recipe_id == 3 %}
-
                                     <img
                                         src="https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=800&q=80"
                                         alt="Fried Rice">
 
                                 {% elif recipe.recipe_id == 4 %}
-
                                     <img
                                         src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=800&q=80"
                                         alt="Tomato Basil Pasta">
 
                                 {% else %}
-
-                                    <div
-                                        class="recipe-image-placeholder"
-                                        role="img"
-                                        aria-label="Photo coming soon for {{ recipe.title }}">
+                                    <div class="recipe-image-placeholder">
                                         Photo Coming Soon
                                     </div>
-
                                 {% endif %}
 
                             </div>
 
-                            <!-- Recipe Information -->
                             <div class="recipe-card-content">
 
                                 <p class="recipe-category">
@@ -597,11 +699,8 @@
 
                                 <h3>{{ recipe.title }}</h3>
 
-                                <p>
-                                    {{ recipe.description }}
-                                </p>
+                                <p>{{ recipe.description }}</p>
 
-                                <!-- Automatic Difficulty -->
                                 <span
                                     class="difficulty-badge
                                     {% if recipe.calculated_difficulty == 'Easy' %}difficulty-easy
@@ -610,53 +709,81 @@
                                     {{ recipe.calculated_difficulty }}
                                 </span>
 
-                                <!-- Preparation and Cooking Times -->
                                 <div class="recipe-card-meta">
-                                    <span>
-                                        Prep: {{ recipe.preptime }} min
-                                    </span>
+                                    <span>Prep: {{ recipe.preptime }} min</span>
 
                                     <span>
-                                        Cook: {{ recipe.cooktime }} min
+                                        Cook:
+                                        {{ recipe.cooktime|default_if_none:"N/A" }}
+                                        {% if recipe.cooktime != None %}min{% endif %}
                                     </span>
 
-                                    <span>
-                                        Total: {{ recipe.preptime|add:recipe.cooktime }} min
-                                    </span>
+                                    {% if recipe.cooktime != None %}
+                                        <span>
+                                            Total:
+                                            {{ recipe.preptime|add:recipe.cooktime }} min
+                                        </span>
+                                    {% endif %}
                                 </div>
 
-                                <!-- Recipe Author -->
                                 <p class="recipe-card-author">
                                     By {{ recipe.useruser.fullname }}
                                 </p>
 
-                                <a
-                                    href="{% url 'recipe_detail' recipe.recipe_id %}"
-                                    class="recipe-link">
-                                    View Recipe →
-                                </a>
+                                <div class="recipe-card-actions">
 
+                                    <a
+                                        href="{% url 'recipe_detail' recipe.recipe_id %}"
+                                        class="recipe-link">
+                                        View Recipe →
+                                    </a>
+
+                                    <!-- Save/remove bookmark -->
+                                    <form
+                                        method="POST"
+                                        class="bookmark-form"
+                                        action="{% url 'toggle_bookmark' recipe.recipe_id %}">
+
+                                        {% csrf_token %}
+
+                                        <input
+                                            type="hidden"
+                                            name="next"
+                                            value="{{ request.get_full_path }}">
+
+                                        <button
+                                            type="submit"
+                                            class="bookmark-button {% if recipe.recipe_id in bookmarked_recipe_ids %}saved{% endif %}"
+                                            data-recipe-title="{{ recipe.title }}"
+                                            aria-label="{% if recipe.recipe_id in bookmarked_recipe_ids %}Remove {{ recipe.title }} from bookmarks{% else %}Save {{ recipe.title }} to bookmarks{% endif %}"
+                                            aria-pressed="{% if recipe.recipe_id in bookmarked_recipe_ids %}true{% else %}false{% endif %}">
+
+                                            {% if recipe.recipe_id in bookmarked_recipe_ids %}
+                                                ♥ Saved
+                                            {% else %}
+                                                ♡ Save Recipe
+                                            {% endif %}
+
+                                        </button>
+                                    </form>
+
+                                </div>
                             </div>
-
                         </article>
 
                     {% empty %}
 
                         <div class="recipe-no-results">
-
                             <h3>No recipes found</h3>
-
                             <p>
                                 Try another search, category,
                                 or preparation time.
                             </p>
-
                             <a
                                 href="{% url 'recipe_feed' %}"
                                 class="btn btn-primary-custom">
                                 View All Recipes
                             </a>
-
                         </div>
 
                     {% endfor %}
@@ -665,13 +792,11 @@
 
             </div>
         </section>
-
     </main>
 
     <!-- FOOTER -->
     <footer class="site-footer">
         <div class="container">
-
             <div class="footer-content">
 
                 <div>
@@ -680,19 +805,14 @@
                 </div>
 
                 <div class="footer-links">
-
-                    <a href="{% url 'home' %}">
-                        Home
+                    <a href="{% url 'home' %}">Home</a>
+                    <a href="{% url 'recipe_feed' %}">Recipes</a>
+                    <a href="{% url 'recipe_bookmarks' %}">
+                        My Bookmarks
                     </a>
-
-                    <a href="{% url 'recipe_feed' %}">
-                        Recipes
-                    </a>
-
                     <a href="{% url 'recipe_submit' %}">
                         Share a Recipe
                     </a>
-
                 </div>
 
             </div>
@@ -703,16 +823,11 @@
                     All rights reserved.
                 </p>
             </div>
-
         </div>
     </footer>
 
-    <!-- Bootstrap JavaScript -->
-    <script
-        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Instant Search and Filtering -->
     <script>
         document.addEventListener("DOMContentLoaded", function () {
 
@@ -739,11 +854,8 @@
 
             let currentRequest = null;
 
-            // Update dropdown label and selected option
             function updateTimeDropdown() {
-
                 const time = timeInput.value;
-
                 let label = "Any Prep Time";
 
                 if (time === "15") {
@@ -757,11 +869,9 @@
                 timeLabel.textContent = label;
 
                 timeOptions.forEach(function (option) {
-
                     const selected = option.dataset.time === time;
 
                     option.classList.toggle("active", selected);
-
                     option.setAttribute(
                         "aria-pressed",
                         selected ? "true" : "false"
@@ -769,11 +879,8 @@
                 });
             }
 
-            // Build current filter URL
             function buildURL() {
-
                 const url = new URL(form.action);
-
                 const search = searchInput.value.trim();
                 const category = categoryInput.value;
                 const maxTime = timeInput.value;
@@ -793,22 +900,19 @@
                 return url;
             }
 
-            // Highlight selected category
             function updateActiveCategory() {
-
                 const selected = categoryInput.value;
 
                 categoryFilters.querySelectorAll(".filter-button")
                     .forEach(function (button) {
-
-                        const isActive =
-                            button.dataset.category === selected;
-
-                        button.classList.toggle("active", isActive);
+                        button.classList.toggle(
+                            "active",
+                            button.dataset.category === selected
+                        );
                     });
             }
 
-            // Update results without reloading page
+            // Instant recipe search without reloading
             async function loadRecipes(url, updateHistory = true) {
 
                 if (currentRequest) {
@@ -822,9 +926,9 @@
                 results.setAttribute("aria-busy", "true");
 
                 try {
-
                     const response = await fetch(url.toString(), {
                         signal: controller.signal,
+                        credentials: "same-origin",
                         headers: {
                             "X-Requested-With": "XMLHttpRequest"
                         }
@@ -835,10 +939,7 @@
                     }
 
                     const html = await response.text();
-
-                    const parser = new DOMParser();
-
-                    const newPage = parser.parseFromString(
+                    const newPage = new DOMParser().parseFromString(
                         html,
                         "text/html"
                     );
@@ -851,13 +952,11 @@
                         throw new Error("Recipe results not found.");
                     }
 
-                    // Replace recipe cards
                     results.innerHTML = newResults.innerHTML;
 
                     updateActiveCategory();
                     updateTimeDropdown();
 
-                    // Update browser URL
                     if (updateHistory) {
                         window.history.pushState(
                             {},
@@ -867,18 +966,11 @@
                     }
 
                 } catch (error) {
-
                     if (error.name !== "AbortError") {
-
                         console.error(error);
-
-                        alert(
-                            "Could not update recipes. Please try again."
-                        );
+                        alert("Could not update recipes. Please try again.");
                     }
-
                 } finally {
-
                     if (currentRequest === controller) {
                         results.classList.remove("is-loading");
                         results.removeAttribute("aria-busy");
@@ -887,51 +979,35 @@
                 }
             }
 
-            // Handle search
             form.addEventListener("submit", function (event) {
-
                 event.preventDefault();
-
                 timeDropdown.open = false;
-
                 loadRecipes(buildURL());
             });
 
-            // Handle preparation-time selection
             timeOptions.forEach(function (option) {
-
                 option.addEventListener("click", function () {
-
                     timeInput.value = option.dataset.time;
-
                     updateTimeDropdown();
-
                     timeDropdown.open = false;
-
                     loadRecipes(buildURL());
                 });
             });
 
-            // Close dropdown when clicking outside
             document.addEventListener("click", function (event) {
-
                 if (!timeDropdown.contains(event.target)) {
                     timeDropdown.open = false;
                 }
             });
 
-            // Close dropdown with Escape
             timeDropdown.addEventListener("keydown", function (event) {
-
                 if (event.key === "Escape") {
                     timeDropdown.open = false;
                     timeDropdown.querySelector("summary").focus();
                 }
             });
 
-            // Category buttons
             categoryFilters.addEventListener("click", function (event) {
-
                 const button = event.target.closest("[data-category]");
 
                 if (!button) {
@@ -941,34 +1017,25 @@
                 event.preventDefault();
 
                 categoryInput.value = button.dataset.category;
-
                 updateActiveCategory();
-
                 timeDropdown.open = false;
-
                 loadRecipes(buildURL());
             });
 
-            // Clear all filters
             clearButton.addEventListener("click", function (event) {
-
                 event.preventDefault();
 
                 searchInput.value = "";
                 timeInput.value = "";
                 categoryInput.value = "";
-
                 timeDropdown.open = false;
 
                 updateTimeDropdown();
                 updateActiveCategory();
-
                 loadRecipes(buildURL());
             });
 
-            // Browser Back and Forward
             window.addEventListener("popstate", function () {
-
                 const params = new URLSearchParams(
                     window.location.search
                 );
@@ -978,19 +1045,81 @@
                 timeInput.value = params.get("max_time") || "";
 
                 timeDropdown.open = false;
-
                 updateTimeDropdown();
                 updateActiveCategory();
 
-                loadRecipes(
-                    new URL(window.location.href),
-                    false
-                );
+                loadRecipes(new URL(window.location.href), false);
             });
 
-            // Initial dropdown label
-            updateTimeDropdown();
+            // Save/remove bookmarks without reloading
+            results.addEventListener("submit", async function (event) {
 
+                const bookmarkForm = event.target.closest(
+                    ".bookmark-form"
+                );
+
+                if (!bookmarkForm) {
+                    return;
+                }
+
+                event.preventDefault();
+
+                const button = bookmarkForm.querySelector(
+                    ".bookmark-button"
+                );
+
+                if (!button || button.disabled) {
+                    return;
+                }
+
+                button.disabled = true;
+
+                const recipeTitle = button.dataset.recipeTitle;
+                const wasSaved = button.classList.contains("saved");
+
+                try {
+                    const response = await fetch(bookmarkForm.action, {
+                        method: "POST",
+                        body: new FormData(bookmarkForm),
+                        credentials: "same-origin",
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error("Bookmark update failed.");
+                    }
+
+                    const isSaved = !wasSaved;
+
+                    button.classList.toggle("saved", isSaved);
+
+                    button.setAttribute(
+                        "aria-pressed",
+                        isSaved ? "true" : "false"
+                    );
+
+                    button.setAttribute(
+                        "aria-label",
+                        isSaved
+                            ? "Remove " + recipeTitle + " from bookmarks"
+                            : "Save " + recipeTitle + " to bookmarks"
+                    );
+
+                    button.textContent = isSaved
+                        ? "♥ Saved"
+                        : "♡ Save Recipe";
+
+                } catch (error) {
+                    console.error(error);
+                    alert("Could not update bookmarks. Please try again.");
+                } finally {
+                    button.disabled = false;
+                }
+            });
+
+            updateTimeDropdown();
         });
     </script>
 
