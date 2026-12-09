@@ -1,0 +1,286 @@
+.analytics-hero {
+            padding: 72px 0 60px;
+            background: #f7f2e9;
+        }
+
+        .analytics-eyebrow {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: #aa7a15;
+            margin-bottom: 15px;
+        }
+
+        .analytics-hero h1 {
+            font-size: clamp(38px, 5vw, 65px);
+            font-weight: 500;
+            letter-spacing: -2px;
+            color: #222;
+            margin-bottom: 20px;
+        }
+
+        .analytics-hero p:last-child {
+            max-width: 650px;
+            color: #666;
+            font-size: 17px;
+            line-height: 1.7;
+        }
+
+        .analytics-main {
+            background: #fff;
+            padding: 65px 0 100px;
+        }
+
+        .analytics-back {
+            display: inline-block;
+            color: #222;
+            font-weight: 600;
+            text-decoration: none;
+            margin-bottom: 32px;
+        }
+
+        .analytics-back:hover {
+            color: #aa7a15;
+        }
+
+        /* Summary statistics */
+        .analytics-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 65px;
+        }
+
+        .analytics-stat-card {
+            background: #f7f2e9;
+            border: 1px solid #eee6d9;
+            border-radius: 14px;
+            padding: 30px;
+        }
+
+        .analytics-stat-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #806c4a;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .analytics-stat-number {
+            font-size: 44px;
+            color: #222;
+            line-height: 1;
+            font-weight: 600;
+        }
+
+        /* Chart area */
+        .analytics-panel {
+            border: 1px solid #eae4d9;
+            border-radius: 16px;
+            padding: 42px;
+            background: #fff;
+        }
+
+        .analytics-panel-header {
+            margin-bottom: 38px;
+        }
+
+        .analytics-panel-header h2 {
+            font-size: clamp(27px, 3vw, 38px);
+            letter-spacing: -1px;
+            color: #222;
+            margin-bottom: 12px;
+        }
+
+        .analytics-panel-header p:last-child {
+            color: #777;
+            line-height: 1.6;
+            margin-bottom: 0;
+        }
+
+        .ingredient-item {
+            margin-bottom: 30px;
+        }
+
+        .ingredient-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .ingredient-label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 12px;
+        }
+
+        .ingredient-name {
+            color: #222;
+            font-weight: 600;
+            font-size: 17px;
+            overflow-wrap: anywhere;
+        }
+
+        .ingredient-rank {
+            color: #b18a37;
+            font-size: 13px;
+            font-weight: 700;
+            margin-right: 12px;
+        }
+
+        .ingredient-count {
+            color: #666;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .ingredient-track {
+            height: 15px;
+            background: #eee9df;
+            border-radius: 30px;
+            overflow: hidden;
+        }
+
+        .ingredient-bar {
+            background: #222;
+            height: 100%;
+            width: 0;
+            border-radius: 30px;
+            min-width: 2px;
+            transition: width 0.4s ease;
+        }
+
+        .ingredient-item:first-child .ingredient-bar {
+            background: #bb933c;
+        }
+
+        .analytics-note {
+            margin-top: 30px;
+            font-size: 13px;
+            color: #888;
+            line-height: 1.7;
+        }
+
+        .analytics-empty {
+            background: #f7f2e9;
+            padding: 35px;
+            border-radius: 12px;
+            text-align: center;
+            color: #777;
+        }
+
+        .analytics-refresh {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 12px 24px;
+            background: #222;
+            color: #fff;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .analytics-refresh:hover {
+            background: #444;
+            color: #fff;
+        }
+
+        /* Bookmark icon in desktop navigation */
+        .bookmark-nav-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px !important;
+            border-radius: 7px;
+        }
+
+        .bookmark-nav-link svg {
+            width: 21px;
+            height: 21px;
+            fill: none;
+            stroke: currentColor;
+        }
+
+        .bookmark-nav-link:hover,
+        .bookmark-nav-link:focus-visible {
+            background: #eee6d7;
+            color: #a77b08;
+        }
+
+        /* Mobile bookmark beside hamburger */
+        .mobile-nav-controls {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        .mobile-bookmark-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            color: #222;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .mobile-bookmark-link svg {
+            width: 23px;
+            height: 23px;
+            fill: none;
+            stroke: currentColor;
+        }
+
+        .mobile-bookmark-link:hover {
+            background: #eee6d7;
+            color: #a77b08;
+        }
+
+        .bookmark-nav-link:focus-visible,
+        .mobile-bookmark-link:focus-visible {
+            outline: 2px solid #a77b08;
+            outline-offset: 2px;
+        }
+
+        /* Mobile and tablet */
+        @media (max-width: 991.98px) {
+            .mobile-nav-controls {
+                display: flex;
+            }
+
+            .navbar-collapse .bookmark-nav-link {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .analytics-hero {
+                padding: 50px 0;
+            }
+
+            .analytics-main {
+                padding: 45px 0 70px;
+            }
+
+            .analytics-stats {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                margin-bottom: 35px;
+            }
+
+            .analytics-stat-card {
+                padding: 25px;
+            }
+
+            .analytics-stat-number {
+                font-size: 36px;
+            }
+
+            .analytics-panel {
+                padding: 25px 18px;
+            }
+        }

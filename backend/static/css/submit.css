@@ -1,0 +1,289 @@
+.difficulty-notice {
+            padding: 14px 18px;
+            background: #f7f2e9;
+            border: 1px solid #eae4d9;
+            border-radius: 8px;
+            color: #66573d;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .difficulty-notice p {
+            margin: 6px 0 0;
+        }
+
+        .submission-form-wrapper,
+        .submission-form-wrapper form,
+        .submission-form-wrapper .form-group {
+            min-width: 0;
+        }
+
+        .submission-form-wrapper input,
+        .submission-form-wrapper textarea {
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Custom dropdowns */
+        .custom-dropdown {
+            position: relative;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .custom-dropdown-button {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            width: 100%;
+            min-height: 48px;
+            padding: 12px 14px;
+            box-sizing: border-box;
+            border: 1px solid #ded8cc;
+            border-radius: 8px;
+            background: #fff;
+            color: #222;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 400;
+            text-align: left;
+            cursor: pointer;
+            list-style: none;
+        }
+
+        .custom-dropdown-button::-webkit-details-marker {
+            display: none;
+        }
+
+        .custom-dropdown-button::marker {
+            content: "";
+        }
+
+        .custom-dropdown-button:focus-visible {
+            outline: 2px solid #c59d46;
+            outline-offset: 2px;
+        }
+
+        .custom-dropdown[open] .custom-dropdown-button {
+            border-color: #c59d46;
+        }
+
+        .custom-dropdown-label {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .custom-dropdown-arrow {
+            flex-shrink: 0;
+            font-size: 11px;
+            transition: transform 0.2s ease;
+        }
+
+        .custom-dropdown[open] .custom-dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        .custom-dropdown-menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            z-index: 30;
+            width: 100%;
+            padding: 6px;
+            background: #fff;
+            border: 1px solid #ded8cc;
+            border-radius: 10px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+            max-height: 245px;
+            overflow-y: auto;
+        }
+
+        .custom-dropdown-option {
+            display: block;
+            width: 100%;
+            padding: 11px 12px;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: #222;
+            font: inherit;
+            font-size: 14px;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .custom-dropdown-option:hover,
+        .custom-dropdown-option:focus-visible {
+            background: #f7f2e9;
+            outline: none;
+        }
+
+        .custom-dropdown-option.active {
+            background: #222;
+            color: #fff;
+        }
+
+        .custom-dropdown.error .custom-dropdown-button,
+        .submission-form-wrapper .field-invalid {
+            border-color: #c83e36;
+        }
+
+        .dropdown-error {
+            display: none;
+            margin-top: 7px;
+            color: #b12f29;
+            font-size: 13px;
+        }
+
+        .dropdown-error.visible {
+            display: block;
+        }
+
+        /* Server validation messages */
+        .field-error {
+            display: block;
+            margin: 7px 0 0;
+            color: #b12f29;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .form-error-summary {
+            padding: 17px 20px;
+            margin: 0 0 28px;
+            background: #fff1ef;
+            border: 1px solid #e3b8b3;
+            border-radius: 9px;
+            color: #8a2d25;
+        }
+
+        .form-error-summary strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .form-error-summary ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .form-error-summary li {
+            margin: 5px 0;
+        }
+
+        .form-error-summary a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        #submitRecipeButton:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
+        /* Desktop bookmark navigation */
+        .bookmark-nav-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px !important;
+            border-radius: 7px;
+        }
+
+        .bookmark-nav-link svg {
+            width: 21px;
+            height: 21px;
+            fill: none;
+            stroke: currentColor;
+        }
+
+        .bookmark-nav-link:hover,
+        .bookmark-nav-link:focus-visible {
+            background: #eee6d7;
+            color: #a77b08;
+        }
+
+        /* Mobile bookmark beside hamburger */
+        .mobile-nav-controls {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        .mobile-bookmark-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            color: #222;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .mobile-bookmark-link svg {
+            width: 23px;
+            height: 23px;
+            fill: none;
+            stroke: currentColor;
+        }
+
+        .mobile-bookmark-link:hover {
+            color: #a77b08;
+            background: #eee6d7;
+        }
+
+        .bookmark-nav-link:focus-visible,
+        .mobile-bookmark-link:focus-visible {
+            outline: 2px solid #a77b08;
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 991.98px) {
+            .mobile-nav-controls {
+                display: flex;
+            }
+
+            .navbar-collapse .bookmark-nav-link {
+                display: none;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .submission-form-wrapper {
+                width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
+            }
+
+            .custom-dropdown-button {
+                min-height: 46px;
+                font-size: 16px;
+            }
+
+            .custom-dropdown-option {
+                font-size: 15px;
+                padding: 12px;
+            }
+
+            .custom-dropdown-menu {
+                max-height: 220px;
+            }
+
+            .submission-form-wrapper input,
+            .submission-form-wrapper textarea {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .submission-form-wrapper .form-row {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+        }
