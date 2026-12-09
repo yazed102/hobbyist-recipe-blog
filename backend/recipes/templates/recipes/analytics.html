@@ -643,13 +643,7 @@
 
 
     <!-- Set Ingredient Bar Widths -->
-    <script>
-        document.querySelectorAll(".ingredient-bar").forEach(function(bar) {
-            const width = Number(bar.dataset.width) || 0;
-
-            bar.style.width = Math.max(0, Math.min(100, width)) + "%";
-        });
-    </script>
+    <script src="{% static 'js/main.js' %}"></script>
 
 </body>
 </html>

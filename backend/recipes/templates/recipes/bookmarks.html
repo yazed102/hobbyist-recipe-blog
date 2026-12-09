@@ -671,85 +671,9 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Remove bookmarks without refreshing -->
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
+   <!-- Custom JavaScript -->
 
-            const grid = document.getElementById("bookmarksGrid");
-            const content = document.getElementById("bookmarksContent");
-            const emptyState = document.getElementById("bookmarksEmpty");
-            const countLabel = document.getElementById("bookmarksCount");
-
-            grid.addEventListener("submit", async function (event) {
-
-                const form = event.target.closest(".bookmark-form");
-
-                if (!form) {
-                    return;
-                }
-
-                event.preventDefault();
-
-                const card = form.closest(".recipe-card");
-                const button = form.querySelector(".remove-bookmark");
-
-                if (!card || !button || button.disabled) {
-                    return;
-                }
-
-                button.disabled = true;
-
-                try {
-                    const response = await fetch(form.action, {
-                        method: "POST",
-                        body: new FormData(form),
-                        credentials: "same-origin",
-                        headers: {
-                            "X-Requested-With": "XMLHttpRequest"
-                        }
-                    });
-
-                    if (!response.ok) {
-                        throw new Error("Could not remove bookmark.");
-                    }
-
-                    // Fade out card
-                    card.style.opacity = "0";
-
-                    await new Promise(function (resolve) {
-                        setTimeout(resolve, 200);
-                    });
-
-                    card.remove();
-
-                    // Update number of saved recipes
-                    const remaining = grid.querySelectorAll(
-                        ".recipe-card"
-                    ).length;
-
-                    countLabel.textContent =
-                        remaining + " Saved Recipe" +
-                        (remaining === 1 ? "" : "s");
-
-                    // Show empty state if no recipes remain
-                    if (remaining === 0) {
-                        content.hidden = true;
-                        emptyState.hidden = false;
-                    }
-
-                } catch (error) {
-                    console.error(error);
-
-                    alert(
-                        "Could not remove your bookmark. Please try again."
-                    );
-
-                    button.disabled = false;
-                    card.style.opacity = "1";
-                }
-            });
-        });
-    </script>
+<script src="{% static 'js/main.js' %}"></script>
 
 </body>
 </html>
