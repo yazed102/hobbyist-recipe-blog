@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+My Bookmarks | Hobbyist Recipe Blog
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/bookmarks.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<main>
+
+    <!-- Bookmarks Hero -->
+    <section class="bookmarks-hero">
+        <div class="container">
+
+            <p class="hero-eyebrow">
+                YOUR RECIPE COLLECTION
+            </p>
+
+            <h1>My Bookmarks</h1>
+
+            <p class="bookmarks-hero-description">
+                Keep your favourite recipes in one place
+                and come back to them whenever you're ready to cook.
+            </p>
+
+        </div>
+    </section>
+
+    <!-- Saved Recipes Section -->
+    <section class="bookmarks-section">
+        <div class="container">
+
+            <div id="bookmarksContent"
+                 class="bookmarks-content"
+                 {% if not recipes %}hidden{% endif %}>
+
+                <div class="bookmarks-header">
+
+                    <h2>Saved Recipes</h2>
+
+                    <span class="bookmarks-count"
+                          id="bookmarksCount">
+
+                        {{ recipes|length }}
+                        Saved Recipe{{ recipes|length|pluralize }}
+
+                    </span>
+
+                </div>
+
+                <div class="bookmarks-grid" id="bookmarksGrid">
+
+                    {% for recipe in recipes %}
+
+                        <article class="recipe-card">
+
+                            <!-- Recipe Image -->
+                            <div class="recipe-card-image">
+
+                                {% if recipe.image_path %}
+
+                                    <img src="{% get_media_prefix %}{{ recipe.image_path }}"
+                                         alt="{{ recipe.title }}">
+
+                                {% elif recipe.imageurl %}
+
+                                    <img src="{{ recipe.imageurl }}"
+                                         alt="{{ recipe.title }}">
+
+                                {% elif recipe.recipe_id == 1 %}
+
+                                    <img
+                                        src="https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=800&q=80"
+                                        alt="Pancakes">
+
+                                {% elif recipe.recipe_id == 2 %}
+
+                                    <img
+                                        src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80"
+                                        alt="Homemade Pizza">
+
+                                {% elif recipe.recipe_id == 3 %}
+
+                                    <img
+                                        src="https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=800&q=80"
+                                        alt="Fried Rice">
+
+                                {% elif recipe.recipe_id == 4 %}
+
+                                    <img
+                                        src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=800&q=80"
+                                        alt="Tomato Basil Pasta">
+
+                                {% else %}
+
+                                    <div class="recipe-image-placeholder">
+                                        Photo Coming Soon
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                            <!-- Recipe Information -->
+                            <div class="recipe-card-content">
+
+                                <p class="recipe-category">
+                                    {{ recipe.categoriescategory.name }}
+                                </p>
+
+                                <h3>{{ recipe.title }}</h3>
+
+                                <p>{{ recipe.description }}</p>
+
+                                <!-- Difficulty -->
+                                <span class="difficulty-badge
+                                    {% if recipe.calculated_difficulty == 'Easy' %}difficulty-easy
+                                    {% elif recipe.calculated_difficulty == 'Medium' %}difficulty-medium
+                                    {% else %}difficulty-hard{% endif %}">
+
+                                    {{ recipe.calculated_difficulty }}
+
+                                </span>
+
+                                <!-- Recipe Times -->
+                                <div class="bookmark-meta">
+
+                                    <span>
+                                        Prep: {{ recipe.preptime }} min
+                                    </span>
+
+                                    <span>
+                                        Cook:
+                                        {{ recipe.cooktime|default_if_none:"N/A" }}
+
+                                        {% if recipe.cooktime != None %}
+                                            min
+                                        {% endif %}
+                                    </span>
+
+                                    {% if recipe.cooktime != None %}
+
+                                        <span>
+                                            Total:
+                                            {{ recipe.preptime|add:recipe.cooktime }} min
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
+
+                                <!-- Recipe Actions -->
+                                <div class="bookmark-actions">
+
+                                    <a href="{% url 'recipe_detail' recipe.recipe_id %}"
+                                       class="recipe-link">
+                                        View Recipe →
+                                    </a>
+
+                                    <form method="POST"
+                                          class="bookmark-form"
+                                          action="{% url 'toggle_bookmark' recipe.recipe_id %}">
+
+                                        {% csrf_token %}
+
+                                        <input type="hidden"
+                                               name="next"
+                                               value="{% url 'recipe_bookmarks' %}">
+
+                                        <button type="submit"
+                                                class="remove-bookmark"
+                                                aria-label="Remove {{ recipe.title }} from bookmarks">
+
+                                            Remove
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <!-- Empty Bookmarks -->
+            <div id="bookmarksEmpty"
+                 class="bookmarks-empty"
+                 {% if recipes %}hidden{% endif %}>
+
+                <div class="bookmarks-empty-icon">
+                    ♡
+                </div>
+
+                <h2>No bookmarked recipes yet</h2>
+
+                <p>
+                    Explore the Recipe Catalog and save the
+                    dishes you'd like to cook later.
+                    Your favourites will appear here.
+                </p>
+
+                <a href="{% url 'recipe_feed' %}"
+                   class="btn btn-primary-custom">
+
+                    Explore Recipes →
+
+                </a>
+
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+{% endblock %}

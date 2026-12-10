@@ -1,0 +1,465 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+Share a Recipe | Hobbyist Recipe Blog
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/submit.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<main>
+
+    <!-- Hero -->
+    <section class="submission-hero">
+        <div class="container">
+
+            <p class="hero-eyebrow">HOBBYIST COMMUNITY</p>
+
+            <h1>Share Your Recipe</h1>
+
+            <p>
+                Have a homemade recipe you love?
+                Share it with the Hobbyist community.
+            </p>
+
+        </div>
+    </section>
+
+    <section class="submission-section">
+        <div class="container">
+            <div class="submission-layout">
+
+                <!-- Introduction -->
+                <div class="submission-intro">
+
+                    <p class="section-eyebrow">YOUR RECIPE</p>
+
+                    <h2>Tell us how you make it.</h2>
+
+                    <p>
+                        Fill in the details below to share
+                        your favorite homemade recipe
+                        with other food lovers.
+                    </p>
+
+                </div>
+
+                <!-- Recipe Form -->
+                <div class="submission-form-wrapper">
+
+                    <div class="form-header">
+
+                        <p class="section-eyebrow">RECIPE DETAILS</p>
+
+                        <h2>Submit your recipe</h2>
+
+                        <p>
+                            Please provide as much detail as
+                            possible so other Hobbyist readers
+                            can recreate your recipe.
+                        </p>
+
+                    </div>
+
+                    <!-- Validation Errors -->
+                    {% if form.errors %}
+
+                        <div class="form-error-summary"
+                             role="alert"
+                             id="submissionErrors">
+
+                            <strong>Please correct the following:</strong>
+
+                            <ul>
+
+                                {% for field in form %}
+
+                                    {% for error in field.errors %}
+
+                                        <li>
+                                            <a href="#{{ field.id_for_label }}">
+                                                {{ field.label }}: {{ error }}
+                                            </a>
+                                        </li>
+
+                                    {% endfor %}
+
+                                {% endfor %}
+
+                                {% for error in form.non_field_errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+
+                            </ul>
+
+                        </div>
+
+                    {% endif %}
+
+                    <form id="recipeSubmitForm"
+                          method="POST"
+                          action="{% url 'recipe_submit' %}"
+                          enctype="multipart/form-data">
+
+                        {% csrf_token %}
+
+                        <!-- Recipe Name -->
+                        <div class="form-group">
+
+                            <label for="recipe-title">Recipe Name</label>
+
+                            <input type="text"
+                                   id="recipe-title"
+                                   name="title"
+                                   placeholder="e.g. Homemade Pasta"
+                                   maxlength="150"
+                                   value="{{ form.title.value|default_if_none:'' }}"
+                                   class="{% if form.title.errors %}field-invalid{% endif %}"
+                                   required>
+
+                            {% for error in form.title.errors %}
+                                <span class="field-error">{{ error }}</span>
+                            {% endfor %}
+
+                        </div>
+
+                        <!-- Category -->
+                        <div class="form-group">
+
+                            <label id="category-label">Category</label>
+
+                            <input type="hidden"
+                                   name="category"
+                                   id="categoryValue"
+                                   value="{{ form.category.value|default_if_none:'' }}">
+
+                            <details class="custom-dropdown {% if form.category.errors %}error{% endif %}"
+                                     id="categoryDropdown">
+
+                                <summary class="custom-dropdown-button"
+                                         aria-labelledby="category-label categoryText">
+
+                                    <span class="custom-dropdown-label"
+                                          id="categoryText">
+                                        Select a category
+                                    </span>
+
+                                    <span class="custom-dropdown-arrow"
+                                          aria-hidden="true">▼</span>
+
+                                </summary>
+
+                                <div class="custom-dropdown-menu">
+
+                                    {% for category in categories %}
+
+                                        <button type="button"
+                                                class="custom-dropdown-option"
+                                                data-value="{{ category.category_id }}">
+
+                                            {{ category.name }}
+
+                                        </button>
+
+                                    {% endfor %}
+
+                                </div>
+
+                            </details>
+
+                            <p class="dropdown-error" id="categoryError">
+                                Please select a category.
+                            </p>
+
+                            {% for error in form.category.errors %}
+                                <span class="field-error">{{ error }}</span>
+                            {% endfor %}
+
+                        </div>
+
+                        <!-- Preparation and Cooking Time -->
+                        <div class="form-row">
+
+                            <div class="form-group">
+
+                                <label for="prep-time">Prep Time</label>
+
+                                <input type="number"
+                                       id="prep-time"
+                                       name="prep_time"
+                                       placeholder="Minutes"
+                                       min="1"
+                                       value="{{ form.prep_time.value|default_if_none:'' }}"
+                                       class="{% if form.prep_time.errors %}field-invalid{% endif %}"
+                                       required>
+
+                                {% for error in form.prep_time.errors %}
+                                    <span class="field-error">{{ error }}</span>
+                                {% endfor %}
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label for="cook-time">Cook Time</label>
+
+                                <input type="number"
+                                       id="cook-time"
+                                       name="cook_time"
+                                       placeholder="Minutes"
+                                       min="1"
+                                       value="{{ form.cook_time.value|default_if_none:'' }}"
+                                       class="{% if form.cook_time.errors %}field-invalid{% endif %}"
+                                       required>
+
+                                {% for error in form.cook_time.errors %}
+                                    <span class="field-error">{{ error }}</span>
+                                {% endfor %}
+
+                            </div>
+
+                        </div>
+
+                        <!-- Automatic Difficulty -->
+                        <div class="form-group">
+
+                            <div class="difficulty-notice">
+
+                                <strong>Automatic Difficulty Rating</strong>
+
+                                <p>
+                                    Your recipe difficulty is calculated
+                                    automatically from preparation time:
+                                    Easy (1–15 min),
+                                    Medium (16–30 min), or
+                                    Hard (31+ min).
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Author Name -->
+                        <div class="form-group">
+
+                            <label for="author-name">Your Name</label>
+
+                            <input type="text"
+                                   id="author-name"
+                                   name="author_name"
+                                   placeholder="e.g. Your Name"
+                                   maxlength="100"
+                                   value="{{ form.author_name.value|default_if_none:'' }}"
+                                   class="{% if form.author_name.errors %}field-invalid{% endif %}"
+                                   required>
+
+                            {% for error in form.author_name.errors %}
+                                <span class="field-error">{{ error }}</span>
+                            {% endfor %}
+
+                        </div>
+
+                        <!-- Servings -->
+                        <div class="form-group">
+
+                            <label for="servings">Servings</label>
+
+                            <input type="number"
+                                   id="servings"
+                                   name="servings"
+                                   placeholder="e.g. 4"
+                                   min="1"
+                                   value="{{ form.servings.value|default_if_none:'' }}"
+                                   class="{% if form.servings.errors %}field-invalid{% endif %}"
+                                   required>
+
+                            {% for error in form.servings.errors %}
+                                <span class="field-error">{{ error }}</span>
+                            {% endfor %}
+
+                        </div>
+
+                        <!-- Cuisine -->
+                        <div class="form-group">
+
+                            <label id="cuisine-label">Cuisine</label>
+
+                            <input type="hidden"
+                                   name="cuisine"
+                                   id="cuisineValue"
+                                   value="{{ form.cuisine.value|default_if_none:'' }}">
+
+                            <details class="custom-dropdown {% if form.cuisine.errors %}error{% endif %}"
+                                     id="cuisineDropdown">
+
+                                <summary class="custom-dropdown-button"
+                                         aria-labelledby="cuisine-label cuisineText">
+
+                                    <span class="custom-dropdown-label"
+                                          id="cuisineText">
+                                        Select cuisine
+                                    </span>
+
+                                    <span class="custom-dropdown-arrow"
+                                          aria-hidden="true">▼</span>
+
+                                </summary>
+
+                                <div class="custom-dropdown-menu">
+
+                                    <button type="button"
+                                            class="custom-dropdown-option"
+                                            data-value="american">
+                                        American
+                                    </button>
+
+                                    <button type="button"
+                                            class="custom-dropdown-option"
+                                            data-value="italian">
+                                        Italian
+                                    </button>
+
+                                    <button type="button"
+                                            class="custom-dropdown-option"
+                                            data-value="asian">
+                                        Asian
+                                    </button>
+
+                                    <button type="button"
+                                            class="custom-dropdown-option"
+                                            data-value="middle-eastern">
+                                        Middle Eastern
+                                    </button>
+
+                                    <button type="button"
+                                            class="custom-dropdown-option"
+                                            data-value="other">
+                                        Other
+                                    </button>
+
+                                </div>
+
+                            </details>
+
+                            <p class="dropdown-error" id="cuisineError">
+                                Please select a cuisine.
+                            </p>
+
+                            {% for error in form.cuisine.errors %}
+                                <span class="field-error">{{ error }}</span>
+                            {% endfor %}
+
+                        </div>
+
+                        <!-- Description -->
+                        <div class="form-group">
+
+                            <label for="description">Recipe Description</label>
+
+                            <textarea id="description"
+                                      name="description"
+                                      rows="4"
+                                      maxlength="500"
+                                      placeholder="Tell us about your recipe..."
+                                      class="{% if form.description.errors %}field-invalid{% endif %}"
+                                      required>{{ form.description.value|default_if_none:'' }}</textarea>
+
+                            {% for error in form.description.errors %}
+                                <span class="field-error">{{ error }}</span>
+                            {% endfor %}
+
+                        </div>
+
+                        <!-- Ingredients -->
+                        <div class="form-group">
+
+                            <label for="ingredients">Ingredients</label>
+
+                            <textarea id="ingredients"
+                                      name="ingredients"
+                                      rows="7"
+                                      placeholder="1 | cup | Flour&#10;2 | tablespoons | Sugar&#10;1 | cup | Milk"
+                                      class="{% if form.ingredients.errors %}field-invalid{% endif %}"
+                                      required>{{ form.ingredients.value|default_if_none:'' }}</textarea>
+
+                            <small>
+                                Enter one ingredient per line using:
+                                Quantity | Unit | Ingredient Name
+                            </small>
+
+                            {% for error in form.ingredients.errors %}
+                                <span class="field-error">{{ error }}</span>
+                            {% endfor %}
+
+                        </div>
+
+                        <!-- Instructions -->
+                        <div class="form-group">
+
+                            <label for="instructions">Instructions</label>
+
+                            <textarea id="instructions"
+                                      name="instructions"
+                                      rows="8"
+                                      placeholder="Enter each cooking step on a new line..."
+                                      class="{% if form.instructions.errors %}field-invalid{% endif %}"
+                                      required>{{ form.instructions.value|default_if_none:'' }}</textarea>
+
+                            {% for error in form.instructions.errors %}
+                                <span class="field-error">{{ error }}</span>
+                            {% endfor %}
+
+                        </div>
+
+                        <!-- Recipe Image -->
+                        <div class="form-group">
+
+                            <label for="recipe-image">Recipe Image</label>
+
+                            <div class="image-upload-box">
+
+                                <input type="file"
+                                       id="recipe-image"
+                                       name="recipe_image"
+                                       accept="image/jpeg,image/png,image/gif,image/webp"
+                                       aria-describedby="image-help">
+
+                                <p>
+                                    Upload a clear image
+                                    of your finished recipe.
+                                </p>
+
+                                <small id="image-help">
+                                    JPG or PNG recommended
+                                </small>
+
+                            </div>
+
+                            {% for error in form.recipe_image.errors %}
+                                <span class="field-error">{{ error }}</span>
+                            {% endfor %}
+
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit"
+                                id="submitRecipeButton"
+                                class="btn btn-primary-custom">
+                            Submit Recipe
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+</main>
+
+{% endblock %}

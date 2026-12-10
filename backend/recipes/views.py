@@ -146,7 +146,7 @@ def recipe_feed(request):
             preptime__lte=int(max_time)
         )
 
-    return render(request, "recipes/feed.html", {
+    return render(request, "recipes.html", {
         "recipes": recipes,
         "categories": categories,
         "search_query": search_query,
@@ -222,7 +222,7 @@ def recipe_detail(request, recipe_id):
 
     difficulty = calculate_difficulty(recipe.preptime)
 
-    return render(request, "recipes/detail.html", {
+    return render(request, "recipe-detail.html", {
         "recipe": recipe,
         "ingredients": ingredients,
         "instructions": instructions,
@@ -256,7 +256,7 @@ def ingredient_analytics(request):
     if top_ingredients:
         max_count = top_ingredients[0]["usage_count"]
 
-    return render(request, "recipes/analytics.html", {
+    return render(request, "analytics.html", {
         "top_ingredients": top_ingredients,
         "total_recipes": total_recipes,
         "total_ingredients": total_ingredients,
@@ -283,7 +283,7 @@ def recipe_bookmarks(request):
         .order_by("recipe_id")
     )
 
-    return render(request, "recipes/bookmarks.html", {
+    return render(request, "bookmarks.html", {
         "recipes": recipes,
         "bookmarked_recipe_ids": saved_ids
     })
@@ -446,7 +446,7 @@ def recipe_submit(request):
     else:
         form = RecipeForm()
 
-    return render(request, "recipes/submit.html", {
+    return render(request, "submit.html", {
         "categories": categories,
         "form": form
     })

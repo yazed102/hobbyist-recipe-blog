@@ -1,0 +1,358 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+Hobbyist Recipe Blog | Good Food, Made at Home
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<main>
+
+    <!-- HOME HERO -->
+    <section class="hero-section home-hero">
+        <div class="container">
+            <div class="home-hero-layout">
+
+                <div class="hero-content">
+
+                    <p class="hero-eyebrow">
+                        WELCOME TO HOBBYIST
+                    </p>
+
+                    <h1>
+                        Good food,<br>
+                        made at home.
+                    </h1>
+
+                    <p class="hero-text">
+                        Discover simple recipes, homemade favorites,
+                        and delicious ideas shared by food lovers.
+                    </p>
+
+                    <div class="hero-actions">
+
+                        <a href="{% url 'recipe_feed' %}"
+                           class="btn btn-primary-custom">
+                            Explore Recipes
+                        </a>
+
+                        <a href="{% url 'recipe_submit' %}"
+                           class="btn btn-secondary-custom">
+                            Share Your Recipe
+                        </a>
+
+                    </div>
+                </div>
+
+                <div class="home-hero-visual">
+
+                    <div class="home-hero-photo">
+                        <img
+                            src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=1000&q=85"
+                            alt="Fresh homemade pasta with vegetables"
+                            fetchpriority="high">
+                    </div>
+
+                    <div class="home-hero-note">
+                        <strong>Made for home cooks</strong>
+                        <span>Discover. Cook. Share.</span>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- RECIPE OF THE DAY -->
+    <section class="featured-recipe-section">
+        <div class="container">
+
+            <div class="section-heading">
+                <p class="section-eyebrow">FEATURED RECIPE</p>
+                <h2>Recipe of the Day</h2>
+            </div>
+
+            {% if featured_recipe %}
+
+                <div class="featured-recipe-card">
+
+                    <div class="featured-recipe-image">
+
+                        {% if featured_recipe.image_path %}
+
+                            <img
+                                src="{% get_media_prefix %}{{ featured_recipe.image_path }}"
+                                alt="{{ featured_recipe.title }}"
+                                loading="lazy">
+
+                        {% elif featured_recipe.imageurl %}
+
+                            <img
+                                src="{{ featured_recipe.imageurl }}"
+                                alt="{{ featured_recipe.title }}"
+                                loading="lazy">
+
+                        {% elif featured_recipe.recipe_id == 1 %}
+
+                            <img
+                                src="https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=1200&q=80"
+                                alt="{{ featured_recipe.title }}"
+                                loading="lazy">
+
+                        {% elif featured_recipe.recipe_id == 2 %}
+
+                            <img
+                                src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=1200&q=80"
+                                alt="{{ featured_recipe.title }}"
+                                loading="lazy">
+
+                        {% elif featured_recipe.recipe_id == 3 %}
+
+                            <img
+                                src="https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=1200&q=80"
+                                alt="{{ featured_recipe.title }}"
+                                loading="lazy">
+
+                        {% elif featured_recipe.recipe_id == 4 %}
+
+                            <img
+                                src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=1200&q=80"
+                                alt="{{ featured_recipe.title }}"
+                                loading="lazy">
+
+                        {% else %}
+
+                            <div class="home-image-placeholder">
+                                Photo Coming Soon
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="featured-recipe-content">
+
+                        <p class="recipe-category">
+                            {{ featured_recipe.categoriescategory.name }}
+                        </p>
+
+                        <h3>{{ featured_recipe.title }}</h3>
+
+                        <p>{{ featured_recipe.description }}</p>
+
+                        <div class="recipe-meta">
+
+                            <span>
+                                {{ featured_recipe.preptime }} min prep
+                            </span>
+
+                            <span>
+                                {{ featured_recipe.useruser.fullname }}
+                            </span>
+
+                        </div>
+
+                        <a href="{% url 'recipe_detail' featured_recipe.recipe_id %}"
+                           class="recipe-link">
+                            View Recipe →
+                        </a>
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <div class="home-empty-message">
+                    No recipes available yet.
+                    Be the first to share a recipe!
+                </div>
+
+            {% endif %}
+
+        </div>
+    </section>
+
+    <!-- POPULAR CATEGORIES -->
+    <section class="categories-section">
+        <div class="container">
+
+            <div class="section-heading">
+                <p class="section-eyebrow">EXPLORE</p>
+                <h2>Popular Categories</h2>
+            </div>
+
+            <div class="categories-grid">
+
+                <a href="{% url 'recipe_feed' %}?category=3"
+                   class="category-card">
+
+                    <div class="category-icon"></div>
+                    <h3>Pasta</h3>
+                    <p>Simple and comforting pasta recipes.</p>
+
+                </a>
+
+                <a href="{% url 'recipe_feed' %}?category=4"
+                   class="category-card">
+
+                    <div class="category-icon"></div>
+                    <h3>Pizza</h3>
+                    <p>Homemade pizzas and favorite toppings.</p>
+
+                </a>
+
+                <a href="{% url 'recipe_feed' %}?category=5"
+                   class="category-card">
+
+                    <div class="category-icon"></div>
+                    <h3>Rice</h3>
+                    <p>Easy rice dishes for every occasion.</p>
+
+                </a>
+
+                <a href="{% url 'recipe_feed' %}?category=1"
+                   class="category-card">
+
+                    <div class="category-icon"></div>
+                    <h3>Breakfast</h3>
+                    <p>Start your day with something delicious.</p>
+
+                </a>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FEATURED RECIPES -->
+    <section class="recipes-preview-section">
+        <div class="container">
+
+            <div class="section-heading">
+                <p class="section-eyebrow">FROM THE COMMUNITY</p>
+                <h2>Featured Recipes</h2>
+            </div>
+
+            <div class="recipe-cards-grid">
+
+                {% for recipe in featured_recipes %}
+
+                    <article class="recipe-card">
+
+                        <div class="recipe-card-image">
+
+                            {% if recipe.image_path %}
+
+                                <img
+                                    src="{% get_media_prefix %}{{ recipe.image_path }}"
+                                    alt="{{ recipe.title }}"
+                                    loading="lazy">
+
+                            {% elif recipe.imageurl %}
+
+                                <img
+                                    src="{{ recipe.imageurl }}"
+                                    alt="{{ recipe.title }}"
+                                    loading="lazy">
+
+                            {% elif recipe.recipe_id == 1 %}
+
+                                <img
+                                    src="https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=800&q=80"
+                                    alt="{{ recipe.title }}"
+                                    loading="lazy">
+
+                            {% elif recipe.recipe_id == 2 %}
+
+                                <img
+                                    src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80"
+                                    alt="{{ recipe.title }}"
+                                    loading="lazy">
+
+                            {% elif recipe.recipe_id == 3 %}
+
+                                <img
+                                    src="https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=800&q=80"
+                                    alt="{{ recipe.title }}"
+                                    loading="lazy">
+
+                            {% elif recipe.recipe_id == 4 %}
+
+                                <img
+                                    src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=800&q=80"
+                                    alt="{{ recipe.title }}"
+                                    loading="lazy">
+
+                            {% else %}
+
+                                <div class="home-image-placeholder">
+                                    Photo Coming Soon
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                        <div class="recipe-card-content">
+
+                            <p class="recipe-category">
+                                {{ recipe.categoriescategory.name }}
+                            </p>
+
+                            <h3>{{ recipe.title }}</h3>
+
+                            <p>{{ recipe.description }}</p>
+
+                            <div class="recipe-card-meta">
+
+                                <span>
+                                    {{ recipe.preptime }} min prep
+                                </span>
+
+                                <span>
+                                    {{ recipe.useruser.fullname }}
+                                </span>
+
+                            </div>
+
+                            <a href="{% url 'recipe_detail' recipe.recipe_id %}"
+                               class="recipe-link">
+                                View Recipe →
+                            </a>
+
+                        </div>
+
+                    </article>
+
+                {% empty %}
+
+                    <div class="home-empty-message">
+                        More community recipes will appear here soon.
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="recipes-preview-action">
+
+                <a href="{% url 'recipe_feed' %}"
+                   class="btn btn-secondary-custom">
+                    View All Recipes
+                </a>
+
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+{% endblock %}

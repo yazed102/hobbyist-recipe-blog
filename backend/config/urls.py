@@ -28,7 +28,7 @@ def home(request):
         'featured_recipes': featured_recipes,
     }
 
-    return render(request, 'recipes/home.html', context)
+    return render(request, 'index.html', context)
 
 
 urlpatterns = [

@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+Ingredient Analytics | Hobbyist Recipe Blog
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/analytics.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<main>
+
+    <!-- Dashboard Hero -->
+    <section class="analytics-hero">
+        <div class="container">
+
+            <p class="analytics-eyebrow">
+                HOBBYIST / ADMIN ANALYTICS
+            </p>
+
+            <h1>Ingredient Analytics</h1>
+
+            <p>
+                Explore the ingredients used most often across
+                the Hobbyist recipe collection, using real
+                data from our PostgreSQL database.
+            </p>
+
+        </div>
+    </section>
+
+    <!-- Dashboard Content -->
+    <section class="analytics-main">
+        <div class="container">
+
+            <a href="{% url 'recipe_feed' %}"
+               class="analytics-back">
+                ← Back to Recipes
+            </a>
+
+            <!-- Summary Statistics -->
+            <div class="analytics-stats">
+
+                <!-- Total Recipes -->
+                <div class="analytics-stat-card">
+
+                    <p class="analytics-stat-label">
+                        Total Recipes
+                    </p>
+
+                    <div class="analytics-stat-number">
+                        {{ total_recipes }}
+                    </div>
+
+                </div>
+
+                <!-- Unique Ingredients -->
+                <div class="analytics-stat-card">
+
+                    <p class="analytics-stat-label">
+                        Unique Ingredients
+                    </p>
+
+                    <div class="analytics-stat-number">
+                        {{ total_ingredients }}
+                    </div>
+
+                </div>
+
+                <!-- Ingredient Uses -->
+                <div class="analytics-stat-card">
+
+                    <p class="analytics-stat-label">
+                        Ingredient Uses
+                    </p>
+
+                    <div class="analytics-stat-number">
+                        {{ total_uses }}
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Top 5 Ingredients Chart -->
+            <div class="analytics-panel">
+
+                <div class="analytics-panel-header">
+
+                    <p class="analytics-eyebrow">
+                        PLATFORM INSIGHTS
+                    </p>
+
+                    <h2>Top 5 Most Used Ingredients</h2>
+
+                    <p>
+                        Ranked by the number of recipes
+                        containing each ingredient.
+                    </p>
+
+                </div>
+
+                {% for item in top_ingredients %}
+
+                    <div class="ingredient-item">
+
+                        <!-- Ingredient Name and Usage -->
+                        <div class="ingredient-label-row">
+
+                            <div class="ingredient-name">
+
+                                <span class="ingredient-rank">
+                                    0{{ forloop.counter }}
+                                </span>
+
+                                {{ item.ingredientsingredient__name }}
+
+                            </div>
+
+                            <span class="ingredient-count">
+                                {{ item.usage_count }}
+                                recipe{{ item.usage_count|pluralize }}
+                            </span>
+
+                        </div>
+
+                        <!-- Ingredient Usage Bar -->
+                        <div class="ingredient-track">
+
+                            <div class="ingredient-bar"
+                                 role="img"
+                                 aria-label="{{ item.ingredientsingredient__name }} is used in {{ item.usage_count }} recipes"
+                                 data-width="{% widthratio item.usage_count max_count 100 %}">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <div class="analytics-empty">
+                        No ingredient usage data is available yet.
+                    </div>
+
+                {% endfor %}
+
+                <p class="analytics-note">
+                    The chart counts each recipe once per ingredient.
+                    Data comes from the Recipes, Ingredients,
+                    and RecipeIngredients tables in PostgreSQL.
+                </p>
+
+                <!-- Refresh Analytics -->
+                <a href="{% url 'ingredient_analytics' %}"
+                   class="analytics-refresh">
+                    Refresh Analytics
+                </a>
+
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+{% endblock %}
