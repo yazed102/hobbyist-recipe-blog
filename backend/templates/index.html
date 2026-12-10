@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+﻿{% extends 'base.html' %}
 {% load static %}
 
 {% block title %}
@@ -53,7 +53,7 @@ Hobbyist Recipe Blog | Good Food, Made at Home
 
                     <div class="home-hero-photo">
                         <img
-                            src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=1000&q=85"
+                            src="{% static 'images/pasta.jpg' %}"
                             alt="Fresh homemade pasta with vegetables"
                             fetchpriority="high">
                     </div>
@@ -101,28 +101,28 @@ Hobbyist Recipe Blog | Good Food, Made at Home
                         {% elif featured_recipe.recipe_id == 1 %}
 
                             <img
-                                src="https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=1200&q=80"
+                                src="{% static 'images/pancakes.jpg' %}"
                                 alt="{{ featured_recipe.title }}"
                                 loading="lazy">
 
                         {% elif featured_recipe.recipe_id == 2 %}
 
                             <img
-                                src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=1200&q=80"
+                                src="{% static 'images/pizza.jpg' %}"
                                 alt="{{ featured_recipe.title }}"
                                 loading="lazy">
 
                         {% elif featured_recipe.recipe_id == 3 %}
 
                             <img
-                                src="https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=1200&q=80"
+                                src="{% static 'images/fried-rice.jpg' %}"
                                 alt="{{ featured_recipe.title }}"
                                 loading="lazy">
 
                         {% elif featured_recipe.recipe_id == 4 %}
 
                             <img
-                                src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=1200&q=80"
+                                src="{% static 'images/pasta.jpg' %}"
                                 alt="{{ featured_recipe.title }}"
                                 loading="lazy">
 
@@ -265,28 +265,28 @@ Hobbyist Recipe Blog | Good Food, Made at Home
                             {% elif recipe.recipe_id == 1 %}
 
                                 <img
-                                    src="https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=800&q=80"
+                                    src="{% static 'images/pancakes.jpg' %}"
                                     alt="{{ recipe.title }}"
                                     loading="lazy">
 
                             {% elif recipe.recipe_id == 2 %}
 
                                 <img
-                                    src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80"
+                                    src="{% static 'images/pizza.jpg' %}"
                                     alt="{{ recipe.title }}"
                                     loading="lazy">
 
                             {% elif recipe.recipe_id == 3 %}
 
                                 <img
-                                    src="https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=800&q=80"
+                                    src="{% static 'images/fried-rice.jpg' %}"
                                     alt="{{ recipe.title }}"
                                     loading="lazy">
 
                             {% elif recipe.recipe_id == 4 %}
 
                                 <img
-                                    src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=800&q=80"
+                                    src="{% static 'images/pasta.jpg' %}"
                                     alt="{{ recipe.title }}"
                                     loading="lazy">
 

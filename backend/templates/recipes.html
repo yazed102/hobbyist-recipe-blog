@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+﻿{% extends 'base.html' %}
 {% load static %}
 
 {% block title %}
@@ -177,25 +177,25 @@ Recipes | Hobbyist Recipe Blog
                             {% elif recipe.recipe_id == 1 %}
 
                                 <img
-                                    src="https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=800&q=80"
+                                    src="{% static 'images/pancakes.jpg' %}"
                                     alt="Pancakes">
 
                             {% elif recipe.recipe_id == 2 %}
 
                                 <img
-                                    src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80"
+                                    src="{% static 'images/pizza.jpg' %}"
                                     alt="Homemade Pizza">
 
                             {% elif recipe.recipe_id == 3 %}
 
                                 <img
-                                    src="https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=800&q=80"
+                                    src="{% static 'images/fried-rice.jpg' %}"
                                     alt="Fried Rice">
 
                             {% elif recipe.recipe_id == 4 %}
 
                                 <img
-                                    src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=800&q=80"
+                                    src="{% static 'images/pasta.jpg' %}"
                                     alt="Tomato Basil Pasta">
 
                             {% else %}

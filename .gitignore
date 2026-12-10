@@ -1,10 +1,19 @@
+# Node.js files
 node_modules/
 dist/
-.vs/
-# Private database settings
-backend/.env
 
-# Local Django files
-backend/db.sqlite3
+# Visual Studio cache
+.vs/
+
+# Private environment settings
+.env
+
+# Python cache
 __pycache__/
-backend/media/
+*.pyc
+
+# Local Django database
+backend/db.sqlite3
+
+# Backup files
+*.bak
